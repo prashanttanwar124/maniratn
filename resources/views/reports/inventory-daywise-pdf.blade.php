@@ -206,13 +206,24 @@
             margin: 1px 0 0 0;
         }
 
-        /* Clinical Horizontal-Hairline Tables */
+        /* Clinical Horizontal-Hairline Tables (border-collapse: separate avoids DomPDF O(N^2) cellmap memory blowup) */
         table.clean-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             margin-bottom: 10px;
             font-size: 7.7pt;
             border: 1px solid #dfe7e5;
+        }
+
+        table.clean-table.chunked-table {
+            margin-bottom: 0;
+            border-bottom: 0;
+        }
+
+        table.clean-table.chunked-table--last {
+            margin-bottom: 10px;
+            border-bottom: 1px solid #dfe7e5;
         }
 
         table.clean-table thead {
@@ -681,8 +692,14 @@
     <!-- 6. COMPLETE CURRENT IN-STOCK (ITEMS I HAVE NOW) REGISTER -->
     @if($include_in_stock_list)
         <div class="section-bar">
-            <p class="section-title">Current In-Stock Inventory Register ({{ count($current_in_stock_items) }} {{ count($current_in_stock_items) === 1 ? 'Item' : 'Items' }} Available)</p>
-            <p class="section-sub">Complete list of unsold {{ $is_silver ? 'silver' : 'gold' }} items currently in hand</p>
+            <p class="section-title">Current In-Stock Inventory Register ({{ $in_stock_items_total ?? count($current_in_stock_items) }} {{ ($in_stock_items_total ?? count($current_in_stock_items)) === 1 ? 'Item' : 'Items' }} Available)</p>
+            <p class="section-sub">
+                @if(!empty($in_stock_items_truncated))
+                    Showing first {{ count($current_in_stock_items) }} of {{ $in_stock_items_total }} unsold {{ $is_silver ? 'silver' : 'gold' }} items (KPI &amp; category totals above include all {{ $in_stock_items_total }} items; filter by Category or Counter for specific sections)
+                @else
+                    Complete list of unsold {{ $is_silver ? 'silver' : 'gold' }} items currently in hand
+                @endif
+            </p>
         </div>
 
         @if(empty($current_in_stock_items))
@@ -690,56 +707,55 @@
                 No unsold {{ $is_silver ? 'silver' : 'gold' }} items currently in stock for the selected filters.
             </div>
         @else
-            <table class="clean-table">
-                <thead>
-                    <tr>
-                        <th style="width: 5%;">#</th>
-                        <th style="width: 12%;">Barcode</th>
-                        <th style="width: 24%;">Item &amp; Category</th>
-                        <th style="width: 12%;">{{ $is_silver ? 'Mode / Qty' : 'Purity' }}</th>
-                        <th style="width: 13%;">Counter</th>
-                        <th style="width: 13%;">Supplier</th>
-                        <th class="num" style="width: 11%;">Gross / Net</th>
-                        <th class="num" style="width: 10%;">Added On</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($current_in_stock_items as $index => $stock)
-                        <tr>
-                            <td class="muted">{{ $index + 1 }}</td>
-                            <td><span class="code-pill">{{ $stock['barcode'] }}</span></td>
-                            <td>
-                                <strong>{{ $stock['name'] }}</strong><br>
-                                <span class="small-sub">{{ $stock['category'] }}</span>
-                            </td>
-                            <td>
-                                @if($is_silver)
-                                    {{ $stock['pricing_mode'] }} &bull; {{ $stock['quantity'] }} pc
-                                @else
-                                    {{ $stock['purity'] }}
-                                @endif
-                            </td>
-                            <td>{{ $stock['counter'] }}</td>
-                            <td>{{ $stock['supplier'] }}</td>
-                            <td class="num">
-                                {{ $fmtWt($stock['gross_weight']) }}<br>
-                                <span class="small-sub">Net {{ $fmtWt($stock['net_weight']) }}</span>
-                            </td>
-                            <td class="num muted">{{ $stock['added_date'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="6">Total In-Stock Available ({{ $in_stock_snapshot['count'] }} Items @if($is_silver)&bull; {{ $in_stock_snapshot['quantity'] }} pcs @endif)</td>
-                        <td class="num">
-                            {{ $fmtWt($in_stock_snapshot['gross_weight']) }}<br>
-                            <span class="small-sub">Net {{ $fmtWt($in_stock_snapshot['net_weight']) }}</span>
-                        </td>
-                        <td></td>
-                    </tr>
-                </tfoot>
-            </table>
+            @php
+                $stockChunks = array_chunk($current_in_stock_items, 40, true);
+                $totalStockChunks = count($stockChunks);
+            @endphp
+            @foreach($stockChunks as $chunkIdx => $chunk)
+                @php
+                    $isFirstChunk = $chunkIdx === 0;
+                    $isLastChunk = $chunkIdx === ($totalStockChunks - 1);
+                @endphp
+                <table class="clean-table chunked-table {{ $isLastChunk ? 'chunked-table--last' : '' }}" @if(!$isFirstChunk) style="border-top: 0;" @endif>
+                    @if($isFirstChunk)
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">#</th>
+                                <th style="width: 12%;">Barcode</th>
+                                <th style="width: 24%;">Item &amp; Category</th>
+                                <th style="width: 12%;">{{ $is_silver ? 'Mode / Qty' : 'Purity' }}</th>
+                                <th style="width: 13%;">Counter</th>
+                                <th style="width: 13%;">Supplier</th>
+                                <th class="num" style="width: 11%;">Gross / Net</th>
+                                <th class="num" style="width: 10%;">Added On</th>
+                            </tr>
+                        </thead>
+                    @endif
+                    <tbody>
+                        @foreach($chunk as $index => $stock)
+                            <tr>
+                                <td class="muted" style="width: 5%;">{{ $index + 1 }}</td>
+                                <td style="width: 12%; font-weight: 700;">{{ $stock['barcode'] }}</td>
+                                <td style="width: 24%;"><strong>{{ $stock['name'] }}</strong> &middot; {{ $stock['category'] }}</td>
+                                <td style="width: 12%;">{{ $is_silver ? ($stock['pricing_mode'] . ' · ' . $stock['quantity'] . ' pc') : $stock['purity'] }}</td>
+                                <td style="width: 13%;">{{ $stock['counter'] }}</td>
+                                <td style="width: 13%;">{{ $stock['supplier'] }}</td>
+                                <td class="num" style="width: 11%;">{{ $fmtWt($stock['gross_weight']) }} / {{ $fmtWt($stock['net_weight']) }}</td>
+                                <td class="num muted" style="width: 10%;">{{ $stock['added_date'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    @if($isLastChunk)
+                        <tfoot>
+                            <tr>
+                                <td colspan="6">Total In-Stock Available ({{ $in_stock_snapshot['count'] }} Items @if($is_silver)&bull; {{ $in_stock_snapshot['quantity'] }} pcs @endif)</td>
+                                <td class="num">{{ $fmtWt($in_stock_snapshot['gross_weight']) }} / {{ $fmtWt($in_stock_snapshot['net_weight']) }}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    @endif
+                </table>
+            @endforeach
         @endif
     @endif
 

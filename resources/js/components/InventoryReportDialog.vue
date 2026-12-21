@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { todayIndianDate, toIndianDateInput } from '@/utils/indiaTime';
-import { Calendar, Download, ExternalLink, FileText, RotateCcw } from 'lucide-vue-next';
+import { Calendar, Download, ExternalLink, FileText, Loader2, RotateCcw } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
 import Dialog from 'primevue/dialog';
@@ -47,6 +47,8 @@ const isSilver = computed(() => props.metalType === 'SILVER');
 
 type PresetKey = 'today' | 'yesterday' | 'last7' | 'month' | 'custom';
 const activePreset = ref<PresetKey>('today');
+const isDownloading = ref(false);
+const downloadError = ref('');
 
 const form = reactive({
     from_date: todayIndianDate(),
@@ -118,6 +120,7 @@ watch(
     () => props.visible,
     (isOpen) => {
         if (isOpen) {
+            downloadError.value = '';
             applyPreset('today');
             form.category_id = props.initialFilters?.category_id ?? null;
             form.supplier_id = props.initialFilters?.supplier_id ?? null;
@@ -166,18 +169,51 @@ const buildPdfUrl = (disposition: 'attachment' | 'inline'): string => {
 };
 
 const previewPdf = () => {
-    if (dateError.value) return;
+    if (dateError.value || isDownloading.value) return;
+    downloadError.value = '';
     window.open(buildPdfUrl('inline'), '_blank', 'noopener');
 };
 
-const downloadPdf = () => {
-    if (dateError.value) return;
-    const link = document.createElement('a');
-    link.href = buildPdfUrl('attachment');
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+const downloadPdf = async () => {
+    if (dateError.value || isDownloading.value) return;
+
+    isDownloading.value = true;
+    downloadError.value = '';
+
+    try {
+        const response = await fetch(buildPdfUrl('attachment'), {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/pdf',
+            },
+        });
+
+        const contentType = response.headers.get('content-type') || '';
+
+        if (!response.ok || !contentType.includes('application/pdf')) {
+            throw new Error(`Could not generate PDF (HTTP ${response.status}). Try narrowing filters or unchecking the full in-stock list.`);
+        }
+
+        const blob = await response.blob();
+        const disposition = response.headers.get('content-disposition') || '';
+        const match = disposition.match(/filename="?([^";]+)"?/i);
+        const fallbackName = `${isSilver.value ? 'silver' : 'gold'}-full-report-${form.from_date}.pdf`;
+        const filename = match?.[1] || fallbackName;
+
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+    } catch (error: any) {
+        downloadError.value = error?.message || 'Failed to generate PDF report. Please try again.';
+    } finally {
+        isDownloading.value = false;
+    }
 };
 </script>
 
@@ -332,18 +368,25 @@ const downloadPdf = () => {
                         <p class="text-[11px] text-[var(--text-color-secondary)]">Lists every unsold item currently in hand along with barcode, counter, and weights.</p>
                     </div>
                 </label>
+
+                <p
+                    v-if="downloadError"
+                    class="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                >
+                    {{ downloadError }}
+                </p>
             </div>
         </div>
 
         <template #footer>
             <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-                <Button label="Cancel" text severity="secondary" size="small" @click="emit('update:visible', false)" />
+                <Button label="Cancel" text severity="secondary" size="small" :disabled="isDownloading" @click="emit('update:visible', false)" />
                 <div class="flex items-center gap-2">
                     <Button
                         severity="secondary"
                         outlined
                         size="small"
-                        :disabled="Boolean(dateError)"
+                        :disabled="Boolean(dateError) || isDownloading"
                         @click="previewPdf"
                     >
                         <ExternalLink class="h-3.5 w-3.5 mr-1.5" :stroke-width="1.65" />
@@ -351,11 +394,12 @@ const downloadPdf = () => {
                     </Button>
                     <Button
                         size="small"
-                        :disabled="Boolean(dateError)"
+                        :disabled="Boolean(dateError) || isDownloading"
                         @click="downloadPdf"
                     >
-                        <Download class="h-3.5 w-3.5 mr-1.5" :stroke-width="1.65" />
-                        Download PDF
+                        <Loader2 v-if="isDownloading" class="h-3.5 w-3.5 mr-1.5 animate-spin" :stroke-width="1.8" />
+                        <Download v-else class="h-3.5 w-3.5 mr-1.5" :stroke-width="1.65" />
+                        {{ isDownloading ? 'Generating...' : 'Download PDF' }}
                     </Button>
                 </div>
             </div>

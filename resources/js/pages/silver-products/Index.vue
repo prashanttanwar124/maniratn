@@ -1352,7 +1352,7 @@ const copyBarcode = async (barcode) => {
             <InventoryReportDialog
                 v-model:visible="reportDialog"
                 metal-type="SILVER"
-                :report-url="route('silver-products.report.pdf')"
+                report-url="/silver-products/report/pdf"
                 :categories="categories"
                 :suppliers="suppliers"
                 :counters="counters"

@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 
 class InventoryDayReportService
 {
@@ -81,7 +82,12 @@ class InventoryDayReportService
 
         $inStockSnapshot = $liveInventory['in_stock_snapshot'];
         $overallSnapshot = $liveInventory['overall_snapshot'];
-        $currentInStockItems = $includeInStockList ? $liveInventory['in_stock_items'] : [];
+        $maxInStockRows = 1500;
+        $inStockItemsTotalCount = count($liveInventory['in_stock_items']);
+        $currentInStockItems = $includeInStockList
+            ? array_slice($liveInventory['in_stock_items'], 0, $maxInStockRows)
+            : [];
+        $inStockItemsTruncated = $includeInStockList && $inStockItemsTotalCount > $maxInStockRows;
 
         // 4. Day-wise aggregation across every day in range
         $addedByDate = $addedItems->groupBy('day_key');
@@ -216,6 +222,8 @@ class InventoryDayReportService
             'daily_sections' => $dailySections,
             'include_in_stock_list' => $includeInStockList,
             'current_in_stock_items' => $currentInStockItems,
+            'in_stock_items_total' => $inStockItemsTotalCount,
+            'in_stock_items_truncated' => $inStockItemsTruncated,
         ];
     }
 
@@ -227,10 +235,26 @@ class InventoryDayReportService
      */
     public function renderPdfResponse(string $metalType, array $filters, ?string $generatedBy = null, bool $inline = false): Response
     {
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(120);
+
         $data = $this->buildData($metalType, $filters, $generatedBy);
+
+        $fontDir = storage_path('fonts');
+        try {
+            File::ensureDirectoryExists($fontDir);
+        } catch (\Throwable) {
+            $fontDir = sys_get_temp_dir();
+        }
+        if (! is_writable($fontDir)) {
+            $fontDir = sys_get_temp_dir();
+        }
 
         $pdf = Pdf::loadView('reports.inventory-daywise-pdf', $data)
             ->setPaper('a4', 'portrait')
+            ->setOption('font_dir', $fontDir)
+            ->setOption('font_cache', $fontDir)
+            ->setOption('enable_font_subsetting', true)
             ->setOption('isHtml5ParserEnabled', true)
             ->setOption('isRemoteEnabled', false)
             ->setOption('defaultFont', 'DejaVu Sans');
@@ -266,7 +290,9 @@ class InventoryDayReportService
 
     private function queryGoldFullInventory(array $filters): array
     {
-        $query = Product::query()->with(['category', 'purity', 'supplier', 'counter']);
+        $query = Product::query()
+            ->select(['id', 'barcode', 'name', 'category_id', 'purity_id', 'supplier_id', 'counter_id', 'gross_weight', 'net_weight', 'is_sold', 'created_at'])
+            ->with(['category:id,name', 'purity:id,name', 'supplier:id,company_name', 'counter:id,name']);
         $this->applyCommonProductFilters($query, $filters, false);
         $all = $query->orderBy('category_id')->orderBy('barcode')->get();
 
@@ -328,7 +354,9 @@ class InventoryDayReportService
 
     private function querySilverFullInventory(array $filters): array
     {
-        $query = SilverProduct::query()->with(['category', 'supplier', 'counter']);
+        $query = SilverProduct::query()
+            ->select(['id', 'barcode', 'name', 'category_id', 'supplier_id', 'counter_id', 'pricing_mode', 'quantity', 'gross_weight', 'net_weight', 'is_sold', 'created_at'])
+            ->with(['category:id,name', 'supplier:id,company_name', 'counter:id,name']);
         $this->applyCommonProductFilters($query, $filters, true);
         $all = $query->orderBy('category_id')->orderBy('barcode')->get();
 
@@ -456,11 +484,16 @@ class InventoryDayReportService
 
         return $query->get()->map(function (InvoiceItem $item) {
             $invoice = $item->invoice;
+            if (! $invoice) {
+                return null;
+            }
             $product = $item->product;
 
             return [
-                'day_key' => Carbon::parse($invoice->date)->toDateString(),
-                'invoice_number' => $invoice->invoice_number,
+                'day_key' => $invoice->date
+                    ? Carbon::parse($invoice->date)->toDateString()
+                    : Carbon::parse($invoice->created_at)->setTimezone(self::TIMEZONE)->toDateString(),
+                'invoice_number' => $invoice->invoice_number ?? '—',
                 'customer_name' => $invoice->customer?->name ?? 'Walk-in',
                 'barcode' => $product?->barcode ?? '—',
                 'name' => $product?->name ?? $item->description ?? 'Gold Item',
@@ -471,7 +504,7 @@ class InventoryDayReportService
                 'rate' => (float) ($item->rate ?? 0),
                 'final_price' => (float) ($item->final_price ?? $item->total_price ?? 0),
             ];
-        })->sortBy(['day_key', 'invoice_number'])->values();
+        })->filter()->sortBy(['day_key', 'invoice_number'])->values();
     }
 
     private function querySilverSold(string $fromDateStr, string $toDateStr, array $filters): Collection
@@ -490,11 +523,16 @@ class InventoryDayReportService
 
         return $query->get()->map(function (InvoiceItem $item) {
             $invoice = $item->invoice;
+            if (! $invoice) {
+                return null;
+            }
             $product = $item->silverProduct;
 
             return [
-                'day_key' => Carbon::parse($invoice->date)->toDateString(),
-                'invoice_number' => $invoice->invoice_number,
+                'day_key' => $invoice->date
+                    ? Carbon::parse($invoice->date)->toDateString()
+                    : Carbon::parse($invoice->created_at)->setTimezone(self::TIMEZONE)->toDateString(),
+                'invoice_number' => $invoice->invoice_number ?? '—',
                 'customer_name' => $invoice->customer?->name ?? 'Walk-in',
                 'barcode' => $product?->barcode ?? '—',
                 'name' => $product?->name ?? $item->description ?? 'Silver Item',
@@ -505,7 +543,7 @@ class InventoryDayReportService
                 'rate' => (float) ($item->rate ?? 0),
                 'final_price' => (float) ($item->final_price ?? $item->total_price ?? 0),
             ];
-        })->sortBy(['day_key', 'invoice_number'])->values();
+        })->filter()->sortBy(['day_key', 'invoice_number'])->values();
     }
 
     private function applyCommonProductFilters($query, array $filters, bool $isSilver): void
