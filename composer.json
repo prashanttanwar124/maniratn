@@ -25,7 +25,7 @@
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.6",
-        "laravel/boost": "^1.8",
+        "laravel/boost": "^2.0",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.24",
         "laravel/sail": "^1.41",
@@ -102,6 +102,13 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-2q83-1815-s24b": "TCPDF 6.x is used strictly for local vector barcode and QR generation with no remote URL or HTML loading; TCPDF 7.x drops TCPDF2DBarcode and prebuilt fonts."
+                }
+            }
         }
     },
     "minimum-stability": "stable",
