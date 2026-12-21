@@ -10,12 +10,10 @@ use App\Models\Product;
 use App\Models\Purity;
 use App\Models\SilverProduct;
 use App\Models\Supplier;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\File;
 
 class InventoryDayReportService
 {
@@ -82,12 +80,8 @@ class InventoryDayReportService
 
         $inStockSnapshot = $liveInventory['in_stock_snapshot'];
         $overallSnapshot = $liveInventory['overall_snapshot'];
-        $maxInStockRows = 1500;
         $inStockItemsTotalCount = count($liveInventory['in_stock_items']);
-        $currentInStockItems = $includeInStockList
-            ? array_slice($liveInventory['in_stock_items'], 0, $maxInStockRows)
-            : [];
-        $inStockItemsTruncated = $includeInStockList && $inStockItemsTotalCount > $maxInStockRows;
+        $currentInStockItems = $includeInStockList ? $liveInventory['in_stock_items'] : [];
 
         // 4. Day-wise aggregation across every day in range
         $addedByDate = $addedItems->groupBy('day_key');
@@ -223,49 +217,20 @@ class InventoryDayReportService
             'include_in_stock_list' => $includeInStockList,
             'current_in_stock_items' => $currentInStockItems,
             'in_stock_items_total' => $inStockItemsTotalCount,
-            'in_stock_items_truncated' => $inStockItemsTruncated,
         ];
     }
 
     /**
-     * Render and return the PDF HTTP response (download or inline preview).
+     * Render the native print / Save-as-PDF Blade report view (no DomPDF required).
      *
      * @param  'GOLD'|'SILVER'  $metalType
      * @param  array<string, mixed>  $filters
      */
-    public function renderPdfResponse(string $metalType, array $filters, ?string $generatedBy = null, bool $inline = false): Response
+    public function renderReportResponse(string $metalType, array $filters, ?string $generatedBy = null): Response
     {
-        @ini_set('memory_limit', '512M');
-        @set_time_limit(120);
-
         $data = $this->buildData($metalType, $filters, $generatedBy);
 
-        $fontDir = storage_path('fonts');
-        try {
-            File::ensureDirectoryExists($fontDir);
-        } catch (\Throwable) {
-            $fontDir = sys_get_temp_dir();
-        }
-        if (! is_writable($fontDir)) {
-            $fontDir = sys_get_temp_dir();
-        }
-
-        $pdf = Pdf::loadView('reports.inventory-daywise-pdf', $data)
-            ->setPaper('a4', 'portrait')
-            ->setOption('font_dir', $fontDir)
-            ->setOption('font_cache', $fontDir)
-            ->setOption('enable_font_subsetting', true)
-            ->setOption('isHtml5ParserEnabled', true)
-            ->setOption('isRemoteEnabled', false)
-            ->setOption('defaultFont', 'DejaVu Sans');
-
-        $prefix = $data['is_silver'] ? 'silver-full-report' : 'gold-full-report';
-        $dateSlug = $data['from_date'] === $data['to_date']
-            ? $data['from_date']
-            : "{$data['from_date']}-to-{$data['to_date']}";
-        $filename = "{$prefix}-{$dateSlug}.pdf";
-
-        return $inline ? $pdf->stream($filename) : $pdf->download($filename);
+        return response()->view('reports.inventory-daywise-pdf', $data);
     }
 
     private function emptyCategoryRow(string $category): array

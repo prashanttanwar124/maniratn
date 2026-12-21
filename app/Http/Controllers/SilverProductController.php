@@ -489,16 +489,12 @@ class SilverProductController extends Controller
             'pricing_mode' => ['nullable', Rule::in(['WEIGHT', 'PIECE'])],
             'stock_status' => ['nullable', Rule::in(['all', 'available', 'sold'])],
             'include_in_stock_list' => ['nullable', 'boolean'],
-            'disposition' => ['nullable', Rule::in(['attachment', 'inline'])],
         ]);
 
-        $inline = ($validated['disposition'] ?? 'attachment') === 'inline';
-
-        return $reportService->renderPdfResponse(
+        return $reportService->renderReportResponse(
             'SILVER',
             $validated,
-            $request->user()?->name,
-            $inline
+            $request->user()?->name
         );
     }
 }

@@ -126,12 +126,13 @@ it('downloads a day-wise gold inventory pdf report and excludes cancelled invoic
     ]));
 
     $response->assertOk();
-    expect($response->headers->get('content-type'))->toContain('application/pdf');
-    expect($response->headers->get('content-disposition'))->toContain('gold-full-report-2026-04-10.pdf');
-    expect(substr((string) $response->getContent(), 0, 4))->toBe('%PDF');
+    $response->assertSee('Gold Stock &amp; Sales Report', false);
+    $response->assertSee('22K Bridal Ring');
+    $response->assertSee('INV-2026-0001');
+    $response->assertDontSee('INV-2026-0002');
 });
 
-it('downloads a day-wise silver inventory pdf report and supports inline preview', function () {
+it('renders a day-wise silver inventory print report without auto printing on load', function () {
     actingAs($this->admin);
 
     $category = Category::create(['name' => 'Payal', 'code' => 'PYL', 'metal_type' => 'SILVER']);
@@ -155,14 +156,12 @@ it('downloads a day-wise silver inventory pdf report and supports inline preview
     $response = get(route('silver-products.report.pdf', [
         'from_date' => '2026-04-08',
         'to_date' => '2026-04-10',
-        'disposition' => 'inline',
     ]));
 
     $response->assertOk();
-    expect($response->headers->get('content-type'))->toContain('application/pdf');
-    expect($response->headers->get('content-disposition'))->toContain('inline');
-    expect($response->headers->get('content-disposition'))->toContain('silver-full-report-2026-04-08-to-2026-04-10.pdf');
-    expect(substr((string) $response->getContent(), 0, 4))->toBe('%PDF');
+    $response->assertSee('Silver Stock &amp; Sales Report', false);
+    $response->assertSee('925 Anklet Pair');
+    $response->assertDontSee("addEventListener('load'", false);
 });
 
 it('blocks users without manage_products permission from generating inventory reports', function () {

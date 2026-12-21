@@ -493,16 +493,12 @@ class ProductController extends Controller
             'purity_id' => ['nullable', 'integer'],
             'stock_status' => ['nullable', Rule::in(['all', 'available', 'sold'])],
             'include_in_stock_list' => ['nullable', 'boolean'],
-            'disposition' => ['nullable', Rule::in(['attachment', 'inline'])],
         ]);
 
-        $inline = ($validated['disposition'] ?? 'attachment') === 'inline';
-
-        return $reportService->renderPdfResponse(
+        return $reportService->renderReportResponse(
             'GOLD',
             $validated,
-            $request->user()?->name,
-            $inline
+            $request->user()?->name
         );
     }
 }
