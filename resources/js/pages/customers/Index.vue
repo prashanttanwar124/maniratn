@@ -1,7 +1,9 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { Search, UserRoundPlus, Users, Wallet } from 'lucide-vue-next';
+import { UserRoundPlus, Users, Wallet } from 'lucide-vue-next';
 import Avatar from 'primevue/avatar';
 import Button from 'primevue/button';
 import Column from 'primevue/column';
@@ -73,9 +75,11 @@ const averageSpend = computed(() => {
 });
 
 const onPageChange = (event) => {
+    const newRows = event.rows || props.customers.per_page;
+    const newPage = newRows !== props.customers.per_page ? 1 : event.page + 1;
     router.get(
         route('customers.index'),
-        { page: event.page + 1, search: search.value.trim() || undefined },
+        { page: newPage, per_page: newRows, search: search.value.trim() || undefined },
         {
             preserveScroll: true,
             preserveState: true,
@@ -88,6 +92,7 @@ const performSearch = () => {
         route('customers.index'),
         {
             search: search.value.trim() || undefined,
+            per_page: props.customers.per_page,
             page: 1,
         },
         {
@@ -261,41 +266,36 @@ const deleteCustomer = (customer) => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <Toast />
-        <div class="space-y-6">
-            <section class="erp-panel relative overflow-hidden border border-surface-200 bg-white">
-                <div class="absolute inset-y-0 right-0 hidden w-80 bg-[radial-gradient(circle_at_top_right,_rgba(217,119,6,0.14),_transparent_62%)] lg:block" />
-                <div class="relative flex flex-col gap-6 px-5 py-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex items-center gap-3">
-                            <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                                <Users class="h-5 w-5" />
-                            </span>
-                            <div>
-                                <p class="text-xs font-semibold tracking-[0.22em] text-amber-700 uppercase">Customer Accounts</p>
-                                <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Relationship and recovery desk</h1>
-                            </div>
-                        </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Customers"
+                subtitle="Monitor dues, identify premium buyers, and jump directly into customer khata ledgers."
+                :icon="Users"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Finance & CRM' }, { label: 'Customers' }]"
+            >
+                <template #meta>
+                    <Tag :value="`${totalCount} Registered`" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Customer" icon="pi pi-plus" size="small" @click="openCreateCustomer" :disabled="!isDayOpen" />
+                </template>
+            </PageHeader>
 
-                        <p class="mt-4 max-w-2xl text-sm leading-6 text-surface-600">Monitor dues, identify premium buyers, and move straight into an account ledger without jumping across screens.</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <div class="erp-stat-card min-w-40 p-4">
-                            <span class="erp-stat-card__label">Customers</span>
-                            <span class="erp-stat-card__value">{{ totalCount }}</span>
-                            <span class="erp-stat-card__meta">Total registered</span>
-                        </div>
-                        <div class="erp-stat-card min-w-40 p-4">
-                            <span class="erp-stat-card__label">New This Week</span>
-                            <span class="erp-stat-card__value !text-emerald-700">{{ newThisWeek }}</span>
-                            <span class="erp-stat-card__meta">Recent signups</span>
-                        </div>
-                        <div class="erp-stat-card min-w-40 p-4">
-                            <span class="erp-stat-card__label">Open Due</span>
-                            <span class="erp-stat-card__value !text-amber-700">{{ formatMoney(totalOutstanding) }}</span>
-                            <span class="erp-stat-card__meta">{{ totalOutstanding > 0 ? 'Pending recovery' : 'All clear' }}</span>
-                        </div>
-                    </div>
+            <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="erp-stat-card">
+                    <span class="erp-stat-card__label">Customers</span>
+                    <span class="erp-stat-card__value">{{ totalCount }}</span>
+                    <span class="erp-stat-card__meta">Total registered</span>
+                </div>
+                <div class="erp-stat-card">
+                    <span class="erp-stat-card__label">New This Week</span>
+                    <span class="erp-stat-card__value !text-emerald-700">{{ newThisWeek }}</span>
+                    <span class="erp-stat-card__meta">Recent signups</span>
+                </div>
+                <div class="erp-stat-card">
+                    <span class="erp-stat-card__label">Open Due</span>
+                    <span class="erp-stat-card__value !text-amber-700">{{ formatMoney(totalOutstanding) }}</span>
+                    <span class="erp-stat-card__meta">{{ totalOutstanding > 0 ? 'Pending recovery' : 'All clear' }}</span>
                 </div>
             </section>
 
@@ -360,10 +360,9 @@ const deleteCustomer = (customer) => {
                                 <p class="mt-0.5 text-xs text-surface-500">Search by name, city, phone, PAN, email, or member ID.</p>
                             </div>
 
-                            <div class="flex items-center gap-2.5">
-                                <div class="relative w-full sm:w-72">
-                                    <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-surface-400" />
-                                    <InputText v-model="search" placeholder="Search all customers..." class="w-full !pl-9 !py-2 text-xs" />
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="w-full sm:w-72">
+                                    <SearchInput v-model="search" placeholder="Search all customers..." size="sm" />
                                 </div>
 
                                 <Button label="New Customer" icon="pi pi-plus" size="small" class="shrink-0 whitespace-nowrap" @click="openCreateCustomer" :disabled="!isDayOpen" />
@@ -371,26 +370,29 @@ const deleteCustomer = (customer) => {
                         </div>
                     </div>
 
-                    <div class="bg-white p-4">
-                        <DataTable :value="customers.data" :rowClass="customerRowClass" stripedRows rowHover tableStyle="min-width: 62rem">
+                    <div>
+                        <DataTable :value="customers.data" :rowClass="customerRowClass" rowHover tableStyle="min-width: 62rem">
                             <template #empty>
-                                <div class="py-12 text-center text-surface-500">No customers match the current search.</div>
+                                <div class="py-12 text-center text-sm text-surface-500">No customers match the current search.</div>
                             </template>
 
                             <Column field="name" header="Customer" sortable>
                                 <template #body="{ data }">
                                     <div class="flex items-center gap-3">
-                                        <Avatar :label="data.name.charAt(0)" shape="circle" class="bg-amber-100 text-amber-700" />
+                                        <Avatar :label="data.name.charAt(0)" shape="circle" />
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5">
-                                                <Link :href="route('customers.show', data.id)" class="truncate font-medium text-surface-900 hover:text-amber-700">
+                                                <Link :href="route('customers.show', data.id)" class="truncate font-semibold text-surface-900 hover:text-[var(--primary-color)] transition-colors">
                                                     {{ data.name }}
                                                 </Link>
-                                                <span v-if="data.vault_token && data.card_status !== 'DISABLED'" class="inline-flex items-center text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded" title="Smart Vault Card Issued">
-                                                    💳 Card
-                                                </span>
+                                                <Tag
+                                                    v-if="data.vault_token && data.card_status !== 'DISABLED'"
+                                                    value="Smart Card"
+                                                    severity="warn"
+                                                    class="!text-[10px]"
+                                                />
                                             </div>
-                                            <p class="mt-1 truncate text-xs text-surface-500">{{ data.city || 'City not set' }}</p>
+                                            <p class="mt-0.5 truncate text-xs text-surface-500">{{ data.city || 'City not set' }}</p>
                                         </div>
                                     </div>
                                 </template>
@@ -482,16 +484,18 @@ const deleteCustomer = (customer) => {
                                 </template>
                             </Column>
                         </DataTable>
-
-                        <Paginator
-                            v-if="customers.total > 0"
-                            :rows="customers.per_page"
-                            :totalRecords="customers.total"
-                            :first="(customers.current_page - 1) * customers.per_page"
-                            @page="onPageChange"
-                            class="mt-4 border-t border-surface-200"
-                        />
                     </div>
+
+                    <Paginator
+                        v-if="customers.total > 0"
+                        :rows="customers.per_page"
+                        :totalRecords="customers.total"
+                        :first="(customers.current_page - 1) * customers.per_page"
+                        :rowsPerPageOptions="[10, 20, 50, 100]"
+                        template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                        currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
+                        @page="onPageChange"
+                    />
                 </div>
 
                 <div class="space-y-6">

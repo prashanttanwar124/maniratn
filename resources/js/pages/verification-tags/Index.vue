@@ -1,6 +1,8 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useForm } from '@inertiajs/vue3';
+import { BadgeCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import Button from 'primevue/button';
@@ -89,19 +91,17 @@ const openWriter = (tagId) => {
 
 <template>
     <AppLayout>
-        <div class="space-y-6">
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <h2 class="text-2xl font-semibold tracking-tight text-surface-900">Verification Tags</h2>
-                        <p class="mt-1 text-sm text-surface-500">Create public verification links for sold items, then track whether the NFC tag has been written and locked.</p>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <Button label="Create Tag" icon="pi pi-plus" @click="openCreateDialog" />
-                    </div>
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Verification Tags"
+                subtitle="Create public verification links for sold items and track NFC tag writing and locking."
+                :icon="BadgeCheck"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Verification Tags' }]"
+            >
+                <template #actions>
+                    <Button label="Create Tag" icon="pi pi-plus" size="small" @click="openCreateDialog" />
+                </template>
+            </PageHeader>
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                 <div class="erp-stat-card p-4">

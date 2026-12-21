@@ -1,5 +1,6 @@
 <script setup>
 import CustomerSelector from '@/components/CustomerSelector.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -19,7 +20,7 @@ import Textarea from 'primevue/textarea';
 import { computed, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 import { formatIndianDateTime, toIndianDateInput, todayIndianDate } from '@/utils/indiaTime';
-import { Coins, Plus, Scale, Sparkles, Trash2, ArrowLeftRight, Check, Zap, RotateCcw } from 'lucide-vue-next';
+import { Coins, FilePlus2, Plus, Scale, Sparkles, Trash2, ArrowLeftRight, Check, Zap, RotateCcw } from 'lucide-vue-next';
 
 const props = defineProps({
     prefilledItems: {
@@ -872,39 +873,34 @@ const submitInvoice = () => {
 
 <template>
     <AppLayout>
-        <div class="space-y-5 sm:space-y-6 pb-20 lg:pb-0">
-            <!-- Header follows the shared ERP page pattern. -->
-            <section class="erp-page-header border border-surface-200 bg-white px-3.5 py-4 sm:px-5 sm:py-6">
-                <div class="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-surface-900">New Invoice</h1>
-                            <Tag value="Sales POS" severity="secondary" class="!text-[10px] sm:!text-xs" />
-                            <Tag
-                                :value="paymentState === 'paid' ? 'Fully Paid' : paymentState === 'partial' ? 'Partially Paid' : paymentState === 'unpaid' ? 'Payment Pending' : 'Draft'"
-                                :severity="paymentState === 'paid' ? 'success' : paymentState === 'partial' ? 'warn' : paymentState === 'unpaid' ? 'danger' : 'secondary'"
-                                class="!text-[10px] sm:!text-xs"
-                            />
-                            <Tag v-if="currentDraftId" value="Editing Draft" severity="warn" class="!text-[10px] sm:!text-xs" />
-                        </div>
-                        <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-surface-600">Select a customer, add jewellery, collect payment, and generate the final bill.</p>
-                    </div>
-
-                    <div class="flex shrink-0 flex-wrap items-center gap-2 pt-1 sm:pt-0">
-                        <Button label="Save Draft" icon="pi pi-save" severity="secondary" outlined size="small" class="!text-xs sm:!text-sm" @click="saveCurrentDraft" />
-                        <Button
-                            v-if="draftList.length > 0"
-                            :label="`Drafts (${draftList.length})`"
-                            icon="pi pi-folder-open"
-                            severity="secondary"
-                            text
-                            size="small"
-                            class="!text-xs sm:!text-sm"
-                            @click="showDraftsDialog = true"
-                        />
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5 pb-20 lg:pb-0">
+            <PageHeader
+                title="New Invoice"
+                subtitle="Select a customer, add jewellery, collect payment, and generate the final bill."
+                :icon="FilePlus2"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Invoices', href: '/invoices' }, { label: 'New Invoice' }]"
+            >
+                <template #meta>
+                    <Tag value="Sales POS" severity="secondary" />
+                    <Tag
+                        :value="paymentState === 'paid' ? 'Fully Paid' : paymentState === 'partial' ? 'Partially Paid' : paymentState === 'unpaid' ? 'Payment Pending' : 'Draft'"
+                        :severity="paymentState === 'paid' ? 'success' : paymentState === 'partial' ? 'warn' : paymentState === 'unpaid' ? 'danger' : 'secondary'"
+                    />
+                    <Tag v-if="currentDraftId" value="Editing Draft" severity="warn" />
+                </template>
+                <template #actions>
+                    <Button label="Save Draft" icon="pi pi-save" severity="secondary" outlined size="small" @click="saveCurrentDraft" />
+                    <Button
+                        v-if="draftList.length > 0"
+                        :label="`Drafts (${draftList.length})`"
+                        icon="pi pi-folder-open"
+                        severity="secondary"
+                        text
+                        size="small"
+                        @click="showDraftsDialog = true"
+                    />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-2 gap-2.5 sm:gap-4" :class="totalOldGoldValue > 0 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'">
                 <div class="erp-stat-card !p-3 sm:!p-4">
@@ -1132,7 +1128,6 @@ const submitInvoice = () => {
                             :value="form.items"
                             scrollable
                             scrollHeight="360px"
-                            stripedRows
                             rowHover
                             size="small"
                             dataKey="id"
@@ -1514,7 +1509,7 @@ const submitInvoice = () => {
                         </div>
 
                         <!-- DataTable with .erp-line-items (Desktop / Tablet) -->
-                        <DataTable :value="form.old_golds" scrollable stripedRows rowHover size="small" tableStyle="min-width: 68rem" class="erp-flush-table invoice-old-metal-table erp-line-items !rounded-none !border-0 !shadow-none text-sm hidden md:block">
+                        <DataTable :value="form.old_golds" scrollable rowHover size="small" tableStyle="min-width: 68rem" class="erp-flush-table invoice-old-metal-table erp-line-items !rounded-none !border-0 !shadow-none text-sm hidden md:block">
                             <template #empty>
                                 <div class="flex flex-col items-center justify-center py-7 text-center text-surface-400">
                                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 mb-1.5 border border-amber-200/50">

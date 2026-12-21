@@ -1,13 +1,15 @@
 .layout-main-container {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--topbar-height, 4rem));
     justify-content: space-between;
-    padding: 6rem 2rem 0 2rem;
-    transition: margin-left var(--layout-section-transition-duration);
+    padding: 1.5rem 1.75rem 0 1.75rem;
+    overflow-x: clip;
+    transition: margin-left var(--layout-section-transition-duration) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .layout-main {
     flex: 1 1 auto;
     padding-bottom: 2rem;
+    min-width: 0;
 }

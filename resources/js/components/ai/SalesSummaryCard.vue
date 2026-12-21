@@ -14,7 +14,6 @@ defineProps<{
     <div
         v-if="action.result?.found"
         class="erp-ai-card my-3 overflow-hidden border border-l-[3px] border-surface-300 border-l-[#c08f34] bg-white font-sans shadow-[0_4px_14px_rgba(15,23,42,0.06)]"
-        style="font-family: 'Poppins', sans-serif !important"
     >
         <!-- 🏛️ 1. Header (Light Luxury ERP Style) -->
         <div class="flex items-center justify-between gap-3 border-b border-surface-200 bg-[#f8f6f0] px-3.5 py-2.5">

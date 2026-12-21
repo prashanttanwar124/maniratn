@@ -1,5 +1,7 @@
 <template>
-    <div class="layout-footer text-xs text-surface-500">
-        <span class="font-semibold text-surface-800">KaratSetu ERP</span> &bull; Jewellery Business Management Suite
-    </div>
+    <footer class="layout-footer text-xs text-[var(--text-color-secondary)]">
+        <span class="font-semibold text-[var(--maniratn-ink)]">KaratSetu ERP</span>
+        <span>&bull;</span>
+        <span>Jewellery Business Management Suite</span>
+    </footer>
 </template>

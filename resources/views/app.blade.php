@@ -7,10 +7,27 @@
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
     <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
 
-    {{-- Keep the ERP in light mode regardless of browser/private-tab preference. --}}
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('karatsetu-theme');
+                if (saved === 'dark') {
+                    document.documentElement.classList.add('dark', 'app-dark');
+                    document.documentElement.style.colorScheme = 'dark';
+                } else {
+                    document.documentElement.classList.remove('dark', 'app-dark');
+                    document.documentElement.style.colorScheme = 'light';
+                }
+            } catch (e) {}
+        })();
+    </script>
     <style>
         html {
-            background-color: oklch(1 0 0);
+            background-color: #f8faf9;
+        }
+        html.dark,
+        html.app-dark {
+            background-color: #091413;
         }
     </style>
 
@@ -25,8 +42,6 @@
     <link rel="shortcut icon" href="/favicon_v2.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon_v2.png">
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
     @routes
     @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
     @inertiaHead

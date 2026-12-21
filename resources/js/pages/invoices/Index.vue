@@ -1,8 +1,10 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { Search, Coins } from 'lucide-vue-next';
+import { Coins, ReceiptText } from 'lucide-vue-next';
 import { route } from 'ziggy-js';
 
 import Button from 'primevue/button';
@@ -277,24 +279,20 @@ const draftFormatCurrency = (val) =>
 <template>
     <AppLayout>
         <Toast />
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Invoice History</h1>
-                            <Tag value="Billing Register" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm leading-6 text-surface-600">
-                            Review posted bills, track collected and pending amounts, and safely void invoices with either customer advance retention or refund.
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <Button label="New Bill" icon="pi pi-plus" @click="router.visit(route('invoices.create'))" />
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Invoice History"
+                subtitle="Review posted bills, track collected and pending amounts, and safely void invoices."
+                :icon="ReceiptText"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Invoices' }]"
+            >
+                <template #meta>
+                    <Tag value="Billing Register" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Bill" icon="pi pi-plus" size="small" @click="router.visit(route('invoices.create'))" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="erp-stat-card p-5">
@@ -362,27 +360,35 @@ const draftFormatCurrency = (val) =>
                             <p class="mt-1 text-sm text-surface-500">Paid amount, pending amount, and void outcome are shown per bill.</p>
                         </div>
 
-                        <div class="relative w-full lg:w-80">
-                            <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-surface-400" />
-                            <InputText v-model="search" placeholder="Search bill, customer, or status..." class="w-full !pl-10" />
+                        <div class="w-full lg:w-80">
+                            <SearchInput v-model="search" placeholder="Search bill, customer, or status..." />
                         </div>
                     </div>
                 </div>
 
-                <div class="p-4">
-                    <DataTable class="erp-data-table" :value="filteredInvoices" paginator :rows="10" stripedRows rowHover tableStyle="min-width: 76rem">
-                        <template #empty>
-                            <div class="py-12 text-center text-surface-500">No invoices recorded yet.</div>
-                        </template>
+                <DataTable
+                    class="erp-data-table"
+                    :value="filteredInvoices"
+                    paginator
+                    :rows="10"
+                    :rowsPerPageOptions="[10, 20, 50, 100]"
+                    paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                    currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
+                    rowHover
+                    tableStyle="min-width: 76rem"
+                >
+                    <template #empty>
+                        <div class="py-12 text-center text-sm text-surface-500">No invoices recorded yet.</div>
+                    </template>
 
-                        <Column field="invoice_number" header="Bill" sortable style="width: 200px">
-                            <template #body="{ data }">
-                                <div>
-                                    <p
-                                        class="font-semibold text-surface-900 hover:text-indigo-600 cursor-pointer inline-flex items-center gap-1.5 transition-colors"
-                                        @click="openViewDialog(data)"
-                                        title="Click to view full bill details"
-                                    >
+                    <Column field="invoice_number" header="Bill" sortable style="width: 200px">
+                        <template #body="{ data }">
+                            <div>
+                                <p
+                                    class="font-semibold tabular-nums text-surface-900 hover:text-[var(--primary-color)] cursor-pointer inline-flex items-center gap-1.5 transition-colors"
+                                    @click="openViewDialog(data)"
+                                    title="Click to view full bill details"
+                                >
                                         <span>{{ data.invoice_number }}</span>
                                         <i class="pi pi-eye text-[11px] text-surface-400"></i>
                                     </p>
@@ -507,7 +513,6 @@ const draftFormatCurrency = (val) =>
                             </template>
                         </Column>
                     </DataTable>
-                </div>
             </section>
 
             <section class="erp-panel overflow-hidden border border-surface-200 bg-white">

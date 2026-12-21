@@ -1,7 +1,9 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import axios from 'axios';
 import { Head, router, useForm } from '@inertiajs/vue3';
+import { UserCog } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -423,25 +425,22 @@ const clearAttendanceCard = (user) => {
         <Head title="Users" />
         <Toast />
 
-        <div class="space-y-6">
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Users</h1>
-                            <Tag value="Admin Only" severity="secondary" />
-                        </div>
-
-                        <p class="mt-1 text-sm text-surface-500">Create shop users with roles and attach direct permissions whenever a user needs extra access.</p>
-                    </div>
-
-                    <div class="flex shrink-0 items-center gap-2">
-                        <Button label="New Permission" icon="pi pi-key" outlined class="!w-auto shrink-0 whitespace-nowrap" @click="openPermissionDialog" />
-                        <Button label="New Role" icon="pi pi-shield" outlined class="!w-auto shrink-0 whitespace-nowrap" @click="openRoleDialog" />
-                        <Button label="New User" icon="pi pi-plus" class="!w-auto shrink-0 whitespace-nowrap" @click="openUserDialog" />
-                    </div>
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Users & Access"
+                subtitle="Create shop users with roles and attach direct permissions whenever extra access is needed."
+                :icon="UserCog"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Partners & Team' }, { label: 'Users' }]"
+            >
+                <template #meta>
+                    <Tag value="Admin Only" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Permission" icon="pi pi-key" outlined size="small" @click="openPermissionDialog" />
+                    <Button label="New Role" icon="pi pi-shield" outlined size="small" @click="openRoleDialog" />
+                    <Button label="New User" icon="pi pi-plus" size="small" @click="openUserDialog" />
+                </template>
+            </PageHeader>
 
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
                 <div class="erp-panel overflow-hidden !p-0 xl:col-span-2">
@@ -451,7 +450,7 @@ const clearAttendanceCard = (user) => {
                     </div>
 
                     <div class="bg-white p-4">
-                        <DataTable :value="users" stripedRows rowHover tableStyle="min-width: 64rem">
+                        <DataTable :value="users" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 64rem">
                             <template #empty>
                                 <div class="py-12 text-center text-surface-500">No users found</div>
                             </template>
@@ -534,7 +533,7 @@ const clearAttendanceCard = (user) => {
                 </div>
 
                 <div class="bg-white p-4">
-                    <DataTable :value="permissions" stripedRows rowHover tableStyle="min-width: 42rem">
+                    <DataTable :value="permissions" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 42rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No permissions found</div>
                         </template>

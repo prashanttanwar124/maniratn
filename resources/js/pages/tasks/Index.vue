@@ -1,7 +1,10 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
+import { CheckSquare, LayoutGrid, List } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -13,8 +16,6 @@ import DataTable from 'primevue/datatable';
 import DatePicker from 'primevue/datepicker';
 import Dialog from 'primevue/dialog';
 import Drawer from 'primevue/drawer';
-import IconField from 'primevue/iconfield';
-import InputIcon from 'primevue/inputicon';
 import InputText from 'primevue/inputtext';
 import ProgressBar from 'primevue/progressbar';
 import Select from 'primevue/select';
@@ -531,47 +532,41 @@ const deleteTask = () => {
         <Toast />
 
         <div class="space-y-5">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Showroom & Workshop Tasks</h1>
-                            <Tag value="Tasks" severity="secondary" />
-                            <Tag :value="isDayOpen ? 'Day Open' : 'Day Closed'" :severity="isDayOpen ? 'success' : 'danger'" />
-                        </div>
-                        <p class="mt-1 text-sm text-surface-500">Track customer follow-ups, karigar orders, stock count audits and counter duties.</p>
+            <PageHeader
+                title="Showroom & Workshop Tasks"
+                subtitle="Track customer follow-ups, karigar orders, stock count audits, and counter duties."
+                :icon="CheckSquare"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Finance & CRM' }, { label: 'Tasks' }]"
+            >
+                <template #meta>
+                    <Tag value="Tasks" severity="secondary" />
+                    <Tag :value="isDayOpen ? 'Day Open' : 'Day Closed'" :severity="isDayOpen ? 'success' : 'danger'" />
+                </template>
+                <template #actions>
+                    <div class="erp-segmented-control" role="group" aria-label="Task view">
+                        <button
+                            type="button"
+                            @click="viewMode = 'kanban'"
+                            class="inline-flex items-center gap-1.5"
+                            :class="{ active: viewMode === 'kanban' }"
+                        >
+                            <LayoutGrid class="h-3.5 w-3.5" :stroke-width="1.65" />
+                            <span>Board</span>
+                        </button>
+                        <button
+                            type="button"
+                            @click="viewMode = 'table'"
+                            class="inline-flex items-center gap-1.5"
+                            :class="{ active: viewMode === 'table' }"
+                        >
+                            <List class="h-3.5 w-3.5" :stroke-width="1.65" />
+                            <span>List</span>
+                        </button>
                     </div>
 
-                    <div class="flex shrink-0 flex-wrap items-center gap-2">
-                        <div class="erp-segmented-control inline-flex border border-surface-200 bg-surface-50 p-0.5" role="group" aria-label="Task view">
-                            <button
-                                type="button"
-                                @click="viewMode = 'kanban'"
-                                :class="[
-                                    'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors',
-                                    viewMode === 'kanban' ? 'bg-white text-surface-900 shadow-xs' : 'text-surface-600 hover:text-surface-900',
-                                ]"
-                            >
-                                <i class="pi pi-th-large text-xs"></i>
-                                <span>Board</span>
-                            </button>
-                            <button
-                                type="button"
-                                @click="viewMode = 'table'"
-                                :class="[
-                                    'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors',
-                                    viewMode === 'table' ? 'bg-white text-surface-900 shadow-xs' : 'text-surface-600 hover:text-surface-900',
-                                ]"
-                            >
-                                <i class="pi pi-list text-xs"></i>
-                                <span>List</span>
-                            </button>
-                        </div>
-
-                        <Button label="New Task" icon="pi pi-plus" @click="openCreateDialog" />
-                    </div>
-                </div>
-            </section>
+                    <Button label="New Task" icon="pi pi-plus" size="small" @click="openCreateDialog" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-2 gap-3 lg:grid-cols-5">
                 <button
@@ -759,10 +754,7 @@ const deleteTask = () => {
 
                 <div class="p-3 sm:p-4">
                     <div class="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_160px_160px_190px_170px_auto]">
-                        <IconField class="erp-icon-field w-full">
-                            <InputIcon class="pi pi-search text-xs" />
-                            <InputText v-model="search" placeholder="Search title, notes or staff..." class="w-full text-sm" aria-label="Search tasks" />
-                        </IconField>
+                        <SearchInput v-model="search" placeholder="Search title, notes or staff..." aria-label="Search tasks" />
                         <Select v-model="statusFilter" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full text-xs" aria-label="Filter by status" />
                         <Select
                             v-model="priorityFilter"
@@ -1004,7 +996,7 @@ const deleteTask = () => {
                 </div>
 
                 <div class="erp-panel hidden border border-surface-200 bg-white lg:block">
-                    <DataTable :value="tasks" dataKey="id" stripedRows rowHover paginator :rows="10" :rowsPerPageOptions="[10, 20, 50]" responsiveLayout="scroll" class="p-datatable-sm">
+                    <DataTable :value="tasks" dataKey="id" rowHover paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" responsiveLayout="scroll" class="p-datatable-sm">
                         <template #empty>
                             <div class="py-8 text-center text-surface-500">
                                 <i class="pi pi-search mb-2 text-3xl text-surface-400"></i>

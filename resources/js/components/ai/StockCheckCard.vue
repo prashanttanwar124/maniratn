@@ -27,7 +27,6 @@ const copyBarcode = (barcode: string) => {
 <template>
     <section
         class="erp-ai-card my-3 overflow-hidden border border-l-[3px] border-surface-300 border-l-[#c08f34] bg-white font-sans shadow-[0_4px_14px_rgba(15,23,42,0.06)]"
-        style="font-family: 'Poppins', sans-serif !important"
         aria-label="Stock availability results"
     >
         <!-- 🏛️ 1. Sleek Compact Header (Light Luxury ERP Style) -->

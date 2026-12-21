@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import InventoryReportDialog from '@/components/InventoryReportDialog.vue';
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import GoldProductFields from '@/components/products/GoldProductFields.vue';
 import { validateGoldProduct, type GoldProductFormModel } from '@/domain/products/goldProductForm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
-import { Search, ScanLine } from 'lucide-vue-next';
+import { FileText, Gem, ScanLine } from 'lucide-vue-next';
 import { useToast } from 'primevue/usetoast';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
@@ -46,6 +49,7 @@ const props = defineProps<{
 
 const toast = useToast();
 const productDialog = ref(false);
+const reportDialog = ref(false);
 const deleteDialog = ref(false);
 const duplicateDialog = ref(false);
 const bulkActionDialog = ref(false);
@@ -90,11 +94,15 @@ const activeFilterCount = computed(() => {
     ].filter(Boolean).length;
 });
 
-const applyFilters = (page = 1) => {
+const perPage = ref(Number(props.products?.per_page || 10));
+
+const applyFilters = (page = 1, rows = perPage.value) => {
+    perPage.value = rows;
     router.get(
         route('products.index'),
         {
             page,
+            per_page: rows,
             search: search.value || undefined,
             category_id: categoryFilter.value || undefined,
             supplier_id: supplierFilter.value || undefined,
@@ -204,8 +212,9 @@ const formatDateTime = (val) => {
 };
 
 const onPageChange = (event) => {
-    const newPage = event.page + 1;
-    applyFilters(newPage);
+    const newRows = event.rows || perPage.value;
+    const newPage = newRows !== perPage.value ? 1 : event.page + 1;
+    applyFilters(newPage, newRows);
 };
 
 const resetFilters = () => {
@@ -607,21 +616,24 @@ const copyBarcode = async (barcode) => {
 
 <template>
     <AppLayout>
-        <div class="space-y-6">
-            <!-- Header -->
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <!-- Left -->
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Product Inventory</h1>
-                            <Tag value="Inventory" severity="secondary" />
-                        </div>
-
-                        <p class="mt-1 text-sm text-surface-500">Manage jewellery items, weights, purity, supplier details, and barcode printing</p>
-                    </div>
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Gold Products"
+                subtitle="Manage gold jewellery stock, weights, purity, supplier details, and barcode printing."
+                :icon="Gem"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Inventory' }, { label: 'Gold Products' }]"
+            >
+                <template #meta>
+                    <Tag value="Inventory" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button severity="secondary" outlined size="small" @click="reportDialog = true">
+                        <FileText class="h-3.5 w-3.5 mr-1.5" :stroke-width="1.65" />
+                        Generate Report
+                    </Button>
+                    <Button label="Add Product" icon="pi pi-plus" size="small" @click="openNew" />
+                </template>
+            </PageHeader>
 
             <!-- Search / Table -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -726,10 +738,7 @@ const copyBarcode = async (barcode) => {
                                     <Select v-model="counterFilter" :options="counterOptions" optionLabel="name" optionValue="id" placeholder="Filter by counter" class="w-full" />
                                     <Select v-model="purityFilter" :options="purityOptions" optionLabel="name" optionValue="id" placeholder="Filter by purity" class="w-full" />
 
-                                    <div class="relative w-full">
-                                        <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-surface-400" />
-                                        <InputText v-model="search" placeholder="Search product by name or barcode..." class="w-full !pl-10" />
-                                    </div>
+                                    <SearchInput v-model="search" placeholder="Search product by name or barcode..." />
                                 </div>
                             </div>
 
@@ -782,8 +791,8 @@ const copyBarcode = async (barcode) => {
                     </div>
                 </div>
 
-                <div class="bg-white p-4">
-                    <DataTable :value="products.data" v-model:selection="currentPageSelection" dataKey="id" stripedRows rowHover tableStyle="min-width: 76rem">
+                <div>
+                    <DataTable :value="products.data" v-model:selection="currentPageSelection" dataKey="id" rowHover tableStyle="min-width: 76rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No products found</div>
                         </template>
@@ -932,7 +941,15 @@ const copyBarcode = async (barcode) => {
                     </DataTable>
                 </div>
 
-                <Paginator :rows="products.per_page" :totalRecords="products.total" :first="(products.current_page - 1) * products.per_page" @page="onPageChange" class="border-t border-surface-200" />
+                <Paginator
+                    :rows="products.per_page"
+                    :totalRecords="products.total"
+                    :first="(products.current_page - 1) * products.per_page"
+                    :rowsPerPageOptions="[10, 20, 50, 100]"
+                    template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                    currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
+                    @page="onPageChange"
+                />
             </div>
 
             <!-- Product Dialog -->
@@ -1294,6 +1311,23 @@ const copyBarcode = async (barcode) => {
                     </div>
                 </div>
             </Dialog>
+
+            <InventoryReportDialog
+                v-model:visible="reportDialog"
+                metal-type="GOLD"
+                :report-url="route('products.report.pdf')"
+                :categories="props.categories"
+                :suppliers="props.suppliers"
+                :counters="props.counters"
+                :purities="props.purities"
+                :initial-filters="{
+                    category_id: categoryFilter,
+                    supplier_id: supplierFilter,
+                    counter_id: counterFilter,
+                    purity_id: purityFilter,
+                    stock_status: stockStatusFilter,
+                }"
+            />
         </div>
     </AppLayout>
 </template>

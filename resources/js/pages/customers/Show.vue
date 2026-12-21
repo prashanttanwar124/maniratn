@@ -1,7 +1,8 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ArrowRight, CreditCard, Landmark, MapPin, Phone, ShieldCheck, WalletCards } from 'lucide-vue-next';
+import { ArrowRight, CreditCard, Landmark, MapPin, Phone, ShieldCheck, User, WalletCards } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
@@ -102,9 +103,11 @@ const breadcrumbs = [
 const tableData = computed(() => props.transactions.data);
 
 const onPageChange = (event) => {
+    const newRows = event.rows || props.transactions.per_page;
+    const newPage = newRows !== props.transactions.per_page ? 1 : event.page + 1;
     router.get(
         route('customers.show', props.customer.id),
-        { page: event.page + 1 },
+        { page: newPage, per_page: newRows },
         {
             preserveScroll: true,
             preserveState: true,
@@ -140,57 +143,54 @@ const getSeverity = (type) => {
     <Head :title="customer.name" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="space-y-6 p-4">
-            <section class="erp-panel relative overflow-hidden border border-surface-200 bg-white">
-                <div class="absolute inset-y-0 right-0 hidden w-96 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.16),_transparent_62%)] lg:block" />
-                <div class="relative flex flex-col gap-6 px-5 py-6 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">{{ customer.name }}</h1>
-                            <Tag value="Customer Profile" severity="secondary" />
-                            <Tag :value="Number(stats.current_balance || 0) > 0 ? 'Due Pending' : 'Healthy Account'" :severity="Number(stats.current_balance || 0) > 0 ? 'danger' : 'success'" />
-                        </div>
+        <div class="space-y-5">
+            <PageHeader
+                :title="customer.name"
+                subtitle="Review purchase history, payment movement, digital vault, and account ledger."
+                :icon="User"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Customers', href: '/customers' }, { label: customer.name }]"
+            >
+                <template #meta>
+                    <Tag value="Customer Profile" severity="secondary" />
+                    <Tag
+                        :value="Number(stats.current_balance || 0) > 0 ? 'Due Pending' : 'Healthy Account'"
+                        :severity="Number(stats.current_balance || 0) > 0 ? 'danger' : 'success'"
+                    />
+                </template>
+                <template #actions>
+                    <Link :href="route('ledger.show', { type: 'customers', id: customer.id })">
+                        <Button label="Open Ledger" icon="pi pi-book" outlined size="small" />
+                    </Link>
+                    <Button label="New Bill" icon="pi pi-plus" size="small" @click="$inertia.visit(route('invoices.create', { customer_id: customer.id }))" />
+                </template>
+            </PageHeader>
 
-                        <p class="mt-3 max-w-2xl text-sm leading-6 text-surface-600">
-                            Review purchase history, payment movement, and move into the full ledger when you need account-level cash entries or settlement context.
-                        </p>
-
-                        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                            <div class="erp-stat-card flex items-center gap-3 p-3.5">
-                                <div class="erp-icon-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-surface-200 bg-surface-50 text-surface-600 shadow-xs">
-                                    <MapPin class="h-4 w-4" />
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="erp-stat-card__label">City</span>
-                                    <p class="mt-0.5 text-sm font-semibold text-surface-900 truncate">{{ customer.city || 'Unknown city' }}</p>
-                                </div>
-                            </div>
-                            <div class="erp-stat-card flex items-center gap-3 p-3.5">
-                                <div class="erp-icon-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-surface-200 bg-surface-50 text-surface-600 shadow-xs">
-                                    <Phone class="h-4 w-4" />
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="erp-stat-card__label">Mobile</span>
-                                    <p class="mt-0.5 font-mono text-sm font-semibold text-surface-900 truncate">{{ customer.mobile || 'No mobile' }}</p>
-                                </div>
-                            </div>
-                            <div class="erp-stat-card flex items-center gap-3 p-3.5">
-                                <div class="erp-icon-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-surface-200 bg-surface-50 text-surface-600 shadow-xs">
-                                    <ShieldCheck class="h-4 w-4" />
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="erp-stat-card__label">PAN</span>
-                                    <p class="mt-0.5 font-mono text-sm font-semibold text-surface-900 truncate">{{ customer.pan_no || '--' }}</p>
-                                </div>
-                            </div>
-                        </div>
+            <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="erp-stat-card !flex-row items-center gap-3 !p-3.5">
+                    <div class="kpi-icon-box">
+                        <MapPin class="h-4 w-4" :stroke-width="1.65" />
                     </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <Link :href="route('ledger.show', { type: 'customers', id: customer.id })">
-                            <Button label="Open Ledger" icon="pi pi-book" outlined />
-                        </Link>
-                        <Button label="New Bill" icon="pi pi-plus" @click="$inertia.visit(route('invoices.create', { customer_id: customer.id }))" />
+                    <div class="min-w-0">
+                        <span class="erp-stat-card__label">City</span>
+                        <p class="mt-0.5 text-sm font-semibold text-surface-900 truncate">{{ customer.city || 'Unknown city' }}</p>
+                    </div>
+                </div>
+                <div class="erp-stat-card !flex-row items-center gap-3 !p-3.5">
+                    <div class="kpi-icon-box">
+                        <Phone class="h-4 w-4" :stroke-width="1.65" />
+                    </div>
+                    <div class="min-w-0">
+                        <span class="erp-stat-card__label">Mobile</span>
+                        <p class="mt-0.5 tabular-nums text-sm font-semibold text-surface-900 truncate">{{ customer.mobile || 'No mobile' }}</p>
+                    </div>
+                </div>
+                <div class="erp-stat-card !flex-row items-center gap-3 !p-3.5">
+                    <div class="kpi-icon-box">
+                        <ShieldCheck class="h-4 w-4" :stroke-width="1.65" />
+                    </div>
+                    <div class="min-w-0">
+                        <span class="erp-stat-card__label">PAN</span>
+                        <p class="mt-0.5 tabular-nums text-sm font-semibold text-surface-900 truncate">{{ customer.pan_no || '--' }}</p>
                     </div>
                 </div>
             </section>
@@ -375,7 +375,7 @@ const getSeverity = (type) => {
                     </div>
 
                     <div class="p-4">
-                        <DataTable :value="tableData" stripedRows rowHover tableStyle="min-width: 54rem">
+                        <DataTable :value="tableData" rowHover tableStyle="min-width: 54rem">
                             <template #empty>
                                 <div class="py-12 text-center text-surface-500">No transactions found for this customer.</div>
                             </template>
@@ -427,8 +427,10 @@ const getSeverity = (type) => {
                         :rows="transactions.per_page"
                         :totalRecords="transactions.total"
                         :first="(transactions.current_page - 1) * transactions.per_page"
+                        :rowsPerPageOptions="[10, 20, 50, 100]"
+                        template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                        currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
                         @page="onPageChange"
-                        class="border-t border-surface-200"
                     />
                 </div>
 

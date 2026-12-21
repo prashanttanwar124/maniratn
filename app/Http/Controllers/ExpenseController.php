@@ -13,12 +13,16 @@ use Illuminate\Validation\ValidationException;
 
 class ExpenseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $perPage = in_array((int) $request->input('per_page', 10), [10, 20, 50, 100], true)
+            ? (int) $request->input('per_page', 10)
+            : 10;
+
         return Inertia::render('expenses/Index', [
             'expenses' => Expense::with('user')
                 ->latest()
-                ->paginate(10)
+                ->paginate($perPage)
                 ->withQueryString(),
         ]);
     }

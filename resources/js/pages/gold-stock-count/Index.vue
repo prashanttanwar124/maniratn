@@ -1,8 +1,9 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import axios from 'axios';
-import { ScanLine } from 'lucide-vue-next';
+import { ClipboardCheck, ScanLine } from 'lucide-vue-next';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -460,41 +461,41 @@ const markComplete = async () => {
 
 <template>
     <AppLayout>
-        <div class="space-y-6">
-            <!-- Header section -->
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Gold Stock Count</h1>
-                            <Tag :value="isToday ? 'Today' : 'Date Session'" :severity="isToday ? 'info' : 'secondary'" />
-                            <Tag v-if="session?.status === 'COMPLETED'" value="Completed" severity="success" />
-                            <Tag v-else-if="session?.status === 'OPEN'" value="In Progress" severity="warn" />
-                            <Tag v-else value="Ready to Count" severity="info" />
-                        </div>
-                        <p class="mt-1 text-sm text-surface-500">
-                            {{ session?.status === 'COMPLETED' ? `Reviewing completed gold stock count records for ${formatDate(selectedDate)}.` : (isToday ? 'Scan unsold gold stock before close day and compare counted items with system stock.' : `Count in progress for ${formatDate(selectedDate)}. Scan unsold gold stock to complete this session.`) }}
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <Button
-                            :icon="soundEnabled ? 'pi pi-volume-up' : 'pi pi-volume-off'"
-                            :label="soundEnabled ? 'Sound On' : 'Muted'"
-                            :severity="soundEnabled ? 'secondary' : 'secondary'"
-                            :outlined="!soundEnabled"
-                            size="small"
-                            type="button"
-                            @click="toggleSound"
-                            class="!h-10 !w-auto shrink-0 whitespace-nowrap"
-                            :title="soundEnabled ? 'Audio feedback active (Click to mute)' : 'Audio feedback muted (Click to enable)'"
-                        />
-                        <div v-if="session?.status !== 'COMPLETED'">
-                            <Button label="Mark Complete" icon="pi pi-check" :disabled="!isCompleteReady" :loading="completing" @click="markComplete" class="!w-auto shrink-0 whitespace-nowrap" />
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Gold Stock Count"
+                :subtitle="session?.status === 'COMPLETED' ? `Reviewing completed gold stock count records for ${formatDate(selectedDate)}.` : (isToday ? 'Scan unsold gold stock before close day and compare counted items with system stock.' : `Count in progress for ${formatDate(selectedDate)}. Scan unsold gold stock to complete this session.`)"
+                :icon="ClipboardCheck"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Inventory' }, { label: 'Gold Stock Count' }]"
+            >
+                <template #meta>
+                    <Tag :value="isToday ? 'Today' : 'Date Session'" :severity="isToday ? 'info' : 'secondary'" />
+                    <Tag v-if="session?.status === 'COMPLETED'" value="Completed" severity="success" />
+                    <Tag v-else-if="session?.status === 'OPEN'" value="In Progress" severity="warn" />
+                    <Tag v-else value="Ready to Count" severity="info" />
+                </template>
+                <template #actions>
+                    <Button
+                        :icon="soundEnabled ? 'pi pi-volume-up' : 'pi pi-volume-off'"
+                        :label="soundEnabled ? 'Sound On' : 'Muted'"
+                        severity="secondary"
+                        :outlined="!soundEnabled"
+                        size="small"
+                        type="button"
+                        @click="toggleSound"
+                        :title="soundEnabled ? 'Audio feedback active (Click to mute)' : 'Audio feedback muted (Click to enable)'"
+                    />
+                    <Button
+                        v-if="session?.status !== 'COMPLETED'"
+                        label="Mark Complete"
+                        icon="pi pi-check"
+                        size="small"
+                        :disabled="!isCompleteReady"
+                        :loading="completing"
+                        @click="markComplete"
+                    />
+                </template>
+            </PageHeader>
 
             <!-- Top Filter Controls Bar with PrimeVue DatePicker -->
             <div class="erp-subpanel border border-surface-200 bg-white px-5 py-4">
@@ -747,7 +748,7 @@ const markComplete = async () => {
                     </div>
 
                     <div class="p-4">
-                        <DataTable :value="recentCounted" stripedRows rowHover tableStyle="min-width: 48rem">
+                        <DataTable :value="recentCounted" rowHover tableStyle="min-width: 48rem">
                             <template #empty>
                                 <div class="py-12 text-center text-surface-500">No gold items counted for this date</div>
                             </template>
@@ -797,7 +798,7 @@ const markComplete = async () => {
                     </div>
 
                     <div class="p-4">
-                        <DataTable :value="missingProducts" stripedRows rowHover tableStyle="min-width: 44rem">
+                        <DataTable :value="missingProducts" rowHover tableStyle="min-width: 44rem">
                             <template #empty>
                                 <div class="py-12 text-center text-emerald-600">All open gold stock counted</div>
                             </template>

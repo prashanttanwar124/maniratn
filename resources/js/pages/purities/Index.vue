@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { ShieldCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -10,8 +13,6 @@ import Button from 'primevue/button';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
-import IconField from 'primevue/iconfield';
-import InputIcon from 'primevue/inputicon';
 import InputText from 'primevue/inputtext';
 import Select from 'primevue/select';
 import Tag from 'primevue/tag';
@@ -139,20 +140,20 @@ const deletePurity = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Toast />
 
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Purities</h1>
-                            <Tag value="Gold Master Data" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm leading-6 text-surface-600">
-                            Manage the purity labels used by gold products. Keep names consistent here so product counters and invoices show the same purity language everywhere.
-                        </p>
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Purities"
+                subtitle="Manage purity labels used by gold products so counters and invoices stay consistent."
+                :icon="ShieldCheck"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Inventory' }, { label: 'Purities' }]"
+            >
+                <template #meta>
+                    <Tag value="Gold Master Data" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Purity" icon="pi pi-plus" size="small" @click="openCreateDialog" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="erp-stat-card">
@@ -181,10 +182,7 @@ const deletePurity = () => {
                         </div>
 
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,18rem)_14rem_auto]">
-                            <IconField class="erp-icon-field">
-                                <InputIcon class="pi pi-search" />
-                                <InputText v-model="searchTerm" placeholder="Search purity name" class="w-full" />
-                            </IconField>
+                            <SearchInput v-model="searchTerm" placeholder="Search purity name" />
 
                             <div>
                                 <label class="sr-only">Usage Filter</label>
@@ -197,7 +195,7 @@ const deletePurity = () => {
                 </div>
 
                 <div class="p-4">
-                    <DataTable :value="filteredPurities" stripedRows rowHover tableStyle="min-width: 100%">
+                    <DataTable :value="filteredPurities" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 100%">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No purities found for the current filter.</div>
                         </template>

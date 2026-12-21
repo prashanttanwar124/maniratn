@@ -153,6 +153,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('products/print-barcodes', [ProductController::class, 'printBarcodes'])
         ->middleware('permission:manage_products')
         ->name('products.print_barcodes');
+    Route::get('products/report/pdf', [ProductController::class, 'reportPdf'])
+        ->middleware('permission:manage_products')
+        ->name('products.report.pdf');
     Route::get('/gold-stock-count', [GoldStockCountController::class, 'index'])
         ->middleware('permission:manage_stock_counts')
         ->name('gold-stock-count.index');
@@ -184,6 +187,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('silver-products/print-barcodes', [SilverProductController::class, 'printBarcodes'])
         ->middleware('permission:manage_products')
         ->name('silver-products.print_barcodes');
+    Route::get('silver-products/report/pdf', [SilverProductController::class, 'reportPdf'])
+        ->middleware('permission:manage_products')
+        ->name('silver-products.report.pdf');
 
     Route::resource('silver-products', SilverProductController::class)
         ->only(['index'])

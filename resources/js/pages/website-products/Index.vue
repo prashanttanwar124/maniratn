@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
-import { Search } from 'lucide-vue-next';
+import { Globe } from 'lucide-vue-next';
 import { useToast } from 'primevue/usetoast';
 import { ref, watch } from 'vue';
 import { route } from 'ziggy-js';
@@ -26,11 +28,15 @@ const toast = useToast();
 const search = ref(props.filters?.search || '');
 const updatingId = ref<number | null>(null);
 
-const applyFilters = (page = 1) => {
+const perPage = ref(Number(props.products?.per_page || 10));
+
+const applyFilters = (page = 1, rows = perPage.value) => {
+    perPage.value = rows;
     router.get(
         route('website-products.manage'),
         {
             page,
+            per_page: rows,
             search: search.value || undefined,
         },
         {
@@ -49,7 +55,9 @@ watch(
 );
 
 const onPageChange = (event) => {
-    applyFilters(event.page + 1);
+    const newRows = event.rows || perPage.value;
+    const newPage = newRows !== perPage.value ? 1 : event.page + 1;
+    applyFilters(newPage, newRows);
 };
 
 const toggleVisibility = (product) => {
@@ -99,21 +107,20 @@ const copyEndpoint = async () => {
 
 <template>
     <AppLayout>
-        <div class="space-y-6">
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Website Product Catalog</h1>
-                            <Tag value="Website API" severity="info" />
-                        </div>
-
-                        <p class="mt-1 text-sm text-surface-500">Manage which gold products appear in website API feed.</p>
-                    </div>
-
-                    <Button label="Copy API Endpoint" icon="pi pi-copy" outlined @click="copyEndpoint" class="!w-auto shrink-0 whitespace-nowrap" />
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Website Product Catalog"
+                subtitle="Manage which gold products appear in the public website showcase feed."
+                :icon="Globe"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Administration' }, { label: 'Website Catalog' }]"
+            >
+                <template #meta>
+                    <Tag value="Website API" severity="info" />
+                </template>
+                <template #actions>
+                    <Button label="Copy API Endpoint" icon="pi pi-copy" outlined size="small" @click="copyEndpoint" />
+                </template>
+            </PageHeader>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="erp-stat-card">
@@ -154,15 +161,14 @@ const copyEndpoint = async () => {
                             <p class="mt-1 text-sm text-surface-500">Search gold products and choose what website API should publish.</p>
                         </div>
 
-                        <div class="relative w-full lg:w-80">
-                            <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-surface-400" />
-                            <InputText v-model="search" placeholder="Search product by name or barcode..." class="w-full !pl-10" />
+                        <div class="w-full lg:w-80">
+                            <SearchInput v-model="search" placeholder="Search product by name or barcode..." />
                         </div>
                     </div>
                 </div>
 
                 <div class="bg-white p-4">
-                    <DataTable :value="products.data" dataKey="id" stripedRows rowHover tableStyle="min-width: 70rem">
+                    <DataTable :value="products.data" dataKey="id" rowHover tableStyle="min-width: 70rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No products found</div>
                         </template>
@@ -219,7 +225,15 @@ const copyEndpoint = async () => {
                     </DataTable>
                 </div>
 
-                <Paginator :rows="products.per_page" :totalRecords="products.total" :first="(products.current_page - 1) * products.per_page" @page="onPageChange" class="border-t border-surface-200" />
+                <Paginator
+                    :rows="products.per_page"
+                    :totalRecords="products.total"
+                    :first="(products.current_page - 1) * products.per_page"
+                    :rowsPerPageOptions="[10, 20, 50, 100]"
+                    template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                    currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
+                    @page="onPageChange"
+                />
             </div>
         </div>
     </AppLayout>

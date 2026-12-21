@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
+import { Wallet } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -105,32 +107,31 @@ const deleteExpense = (event, id) => {
 const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(val);
 const formatDate = (date) => formatIndianDate(date);
 
-const onPageChange = (event: { page: number }) => {
-    router.get(route('expenses.index'), { page: event.page + 1 }, { preserveScroll: true, preserveState: true });
+const onPageChange = (event: { page: number; rows?: number }) => {
+    const currentPerPage = Number(props.expenses?.per_page || 10);
+    const newRows = event.rows || currentPerPage;
+    const newPage = newRows !== currentPerPage ? 1 : event.page + 1;
+    router.get(route('expenses.index'), { page: newPage, per_page: newRows }, { preserveScroll: true, preserveState: true });
 };
 </script>
 
 <template>
     <AppLayout>
         <Toast />
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Expense Desk</h1>
-                            <Tag value="Daily Operations" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm leading-6 text-surface-600">
-                            Record daily cash and bank expenses with clear payment tagging and quick cleanup controls.
-                        </p>
-                    </div>
-
-                    <div class="flex justify-start lg:justify-end">
-                        <Button label="New Expense" icon="pi pi-plus" @click="openExpenseDialog" :disabled="!isDayOpen" />
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Expense Desk"
+                subtitle="Record daily cash and bank expenses with clear payment tagging and quick cleanup controls."
+                :icon="Wallet"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Finance & CRM' }, { label: 'Expenses' }]"
+            >
+                <template #meta>
+                    <Tag value="Daily Operations" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Expense" icon="pi pi-plus" size="small" @click="openExpenseDialog" :disabled="!isDayOpen" />
+                </template>
+            </PageHeader>
 
             <section v-if="!isDayOpen" class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 shadow-xs">
                 Day is currently closed. Open the day from dashboard to create or delete expenses.
@@ -165,11 +166,10 @@ const onPageChange = (event: { page: number }) => {
                     <p class="mt-1 text-sm text-surface-500">Recent expenses with payment method and deduction source.</p>
                 </div>
 
-                <div class="p-4">
-                    <DataTable :value="expensesList" stripedRows rowHover tableStyle="min-width: 60rem">
-                        <template #empty>
-                            <div class="py-12 text-center text-surface-500">No expenses recorded yet.</div>
-                        </template>
+                <DataTable :value="expensesList" rowHover tableStyle="min-width: 60rem">
+                    <template #empty>
+                        <div class="py-12 text-center text-sm text-surface-500">No expenses recorded yet.</div>
+                    </template>
 
                         <Column field="created_at" header="Date">
                             <template #body="slotProps">
@@ -204,15 +204,16 @@ const onPageChange = (event: { page: number }) => {
                         </Column>
                     </DataTable>
 
-                    <Paginator
-                        v-if="expenses.total > 0"
-                        :rows="expenses.per_page"
-                        :totalRecords="expenses.total"
-                        :first="(expenses.current_page - 1) * expenses.per_page"
-                        @page="onPageChange"
-                        class="mt-4 border-t border-surface-200"
-                    />
-                </div>
+                <Paginator
+                    v-if="expenses.total > 0"
+                    :rows="expenses.per_page"
+                    :totalRecords="expenses.total"
+                    :first="(expenses.current_page - 1) * expenses.per_page"
+                    :rowsPerPageOptions="[10, 20, 50, 100]"
+                    template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                    currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
+                    @page="onPageChange"
+                />
             </section>
         </div>
 

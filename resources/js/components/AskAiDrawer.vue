@@ -577,7 +577,7 @@ onMounted(() => {
         @update:visible="emit('update:visible', $event)"
     >
         <template #container>
-            <div class="relative flex h-full w-full flex-col bg-white font-sans text-surface-800" style="font-family: 'Poppins', sans-serif !important">
+            <div class="relative flex h-full w-full flex-col bg-white font-sans text-surface-800">
                 <div class="z-10 flex w-full shrink-0 items-center justify-between border-b border-b-[#c08f34] bg-[#1c3633] px-4 py-3.5 text-white sm:px-5">
                     <div class="flex min-w-0 items-center gap-3">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/10">
@@ -824,7 +824,6 @@ onMounted(() => {
                                         <section
                                             v-if="['create_bill', 'create_invoice', 'create_bill_draft'].includes(action.tool) && action.result?.draft_url"
                                             class="erp-ai-card my-3 overflow-hidden rounded-xl border border-l-[3px] border-surface-300 border-l-[#c08f34] bg-white font-sans shadow-xs"
-                                            style="font-family: 'Poppins', sans-serif !important"
                                         >
                                             <div class="flex items-center justify-between gap-3 border-b border-surface-200 bg-[#f8f6f0] px-3.5 py-2.5">
                                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -858,7 +857,6 @@ onMounted(() => {
                                         <section
                                             v-else-if="action.tool === 'add_product' && idx === msg.actions.findIndex((item) => item.tool === 'add_product')"
                                             class="erp-ai-card my-3 overflow-hidden border border-l-[3px] border-surface-300 border-l-[#c08f34] bg-white font-sans shadow-[0_4px_14px_rgba(15,23,42,0.06)]"
-                                            style="font-family: 'Poppins', sans-serif !important"
                                         >
                                             <div class="flex items-center justify-between gap-3 border-b border-surface-200 bg-[#f8f6f0] px-3.5 py-2.5">
                                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1110,7 +1108,7 @@ onMounted(() => {
                                 :rows="1"
                                 :disabled="isLoading"
                                 placeholder="Jaise: 12g 22K ring ka estimate banao ya stock check karo..."
-                                class="karat-composer !max-h-36 !min-h-12 !w-full !resize-none !border-0 !bg-transparent !px-2.5 !py-2 !text-[15px] sm:!text-[16px] !leading-relaxed font-normal text-surface-900 !shadow-none focus:!ring-0 placeholder:!text-slate-500 placeholder:!text-[14.5px] sm:placeholder:!text-[15px] placeholder:!font-normal"
+                                class="karat-composer !max-h-48 !min-h-12 !w-full resize-y !border-0 !bg-transparent !px-2.5 !py-2 !text-[15px] sm:!text-[16px] !leading-relaxed font-normal text-surface-900 !shadow-none focus:!ring-0 placeholder:!text-slate-500 placeholder:!text-[14.5px] sm:placeholder:!text-[15px] placeholder:!font-normal"
                                 aria-label="Ask Karat AI"
                                 @keydown.enter.exact.prevent="sendMessage()"
                             />
@@ -1176,19 +1174,19 @@ onMounted(() => {
 :deep(.karat-composer),
 :deep(textarea.karat-composer),
 :deep(.p-textarea.karat-composer) {
-    font-size: 15.5px !important;
-    line-height: 1.6 !important;
+    font-size: 0.92rem !important;
+    line-height: 1.55 !important;
     font-weight: 400 !important;
-    color: #0f172a !important;
+    color: var(--maniratn-ink) !important;
 }
 :deep(.karat-composer::placeholder),
 :deep(textarea.karat-composer::placeholder),
 :deep(.karat-composer textarea::placeholder),
 :deep(.p-textarea.karat-composer::placeholder) {
-    color: #64748b !important;
-    font-size: 14.5px !important;
-    line-height: 1.6 !important;
-    opacity: 0.95 !important;
+    color: var(--text-color-secondary) !important;
+    font-size: 0.88rem !important;
+    line-height: 1.55 !important;
+    opacity: 0.88 !important;
     font-weight: 400 !important;
 }
 </style>

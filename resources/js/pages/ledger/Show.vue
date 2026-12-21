@@ -1,6 +1,8 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useForm, usePage } from '@inertiajs/vue3';
+import { BookOpen } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -487,29 +489,20 @@ const submitTransaction = () => {
     <AppLayout>
         <Toast />
 
-        <div class="space-y-6">
-            <!-- Header -->
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">
-                                {{ partyDisplayName }}
-                            </h1>
-                            <Tag :value="partyTypeName" severity="secondary" />
-                        </div>
-
-                        <p class="mt-1 text-sm text-surface-500">
-                            Ledger for cash, gold, and silver movement
-                            <span v-if="partySubInfo"> • {{ partySubInfo }}</span>
-                        </p>
-                    </div>
-
-                    <div class="flex shrink-0 items-center gap-2">
-                        <Button label="Add Entry" icon="pi pi-plus" class="!w-auto shrink-0 whitespace-nowrap" @click="openEntryModal" :disabled="!isDayOpen" />
-                    </div>
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                :title="partyDisplayName"
+                :subtitle="`Ledger for cash, gold, and silver movement${partySubInfo ? ` · ${partySubInfo}` : ''}`"
+                :icon="BookOpen"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Ledger' }, { label: partyDisplayName }]"
+            >
+                <template #meta>
+                    <Tag :value="partyTypeName" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="Add Entry" icon="pi pi-plus" size="small" @click="openEntryModal" :disabled="!isDayOpen" />
+                </template>
+            </PageHeader>
 
             <!-- Summary -->
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -552,7 +545,7 @@ const submitTransaction = () => {
                 </div>
 
                 <div class="bg-white p-4">
-                    <DataTable :value="ledgerData" stripedRows rowHover scrollable scrollHeight="60vh" tableStyle="min-width: 72rem" class="text-sm">
+                    <DataTable :value="ledgerData" paginator :rows="20" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover scrollable scrollHeight="60vh" tableStyle="min-width: 72rem" class="text-sm">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No transactions found</div>
                         </template>

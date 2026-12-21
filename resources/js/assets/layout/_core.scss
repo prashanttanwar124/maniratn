@@ -1,11 +1,15 @@
 html {
     height: 100%;
-    font-size: 14px;
-    line-height: 1.2;
+    font-size: 15px;
+    line-height: 1.5;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.01em;
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    letter-spacing: -0.01em;
     color: var(--text-color);
     background-color: var(--surface-ground);
     margin: 0;
@@ -21,4 +25,183 @@ a {
 
 .layout-wrapper {
     min-height: 100vh;
+}
+
+/* Uniform font inheritance across PrimeVue portals, overlays, and native controls */
+.p-component,
+.p-component input,
+.p-component textarea,
+.p-component button,
+.p-dialog,
+.p-drawer,
+.p-popover,
+.p-menu,
+.p-select-overlay,
+.p-datepicker-panel,
+.p-toast {
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Tabular numerals on metrics, financial data, clocks, and counters */
+.tabular-nums,
+.erp-stat-card__value,
+.inventory-summary-card > p:nth-child(2),
+.p-datatable-tbody td,
+.p-inputnumber-input,
+.erp-code-pill,
+.topbar-clock {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Custom Floating Pill Scrollbars (Light + Dark Mode, All Scrollable Surfaces)
+   ========================================================================== */
+:root {
+    --scrollbar-size: 9px;
+    --scrollbar-size-sm: 6px;
+    --scrollbar-thumb: rgba(28, 54, 51, 0.17);
+    --scrollbar-thumb-hover: rgba(74, 139, 128, 0.52);
+    --scrollbar-thumb-active: rgba(74, 139, 128, 0.78);
+}
+
+:root.dark,
+:root.app-dark {
+    --scrollbar-thumb: rgba(226, 238, 236, 0.15);
+    --scrollbar-thumb-hover: rgba(74, 139, 128, 0.58);
+    --scrollbar-thumb-active: rgba(74, 139, 128, 0.84);
+}
+
+/* Global custom WebKit/Chromium/Safari floating pill scrollbar */
+*::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 150ms ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+}
+
+/* Ultra-slim floating pill variant for sidebar, dropdowns, popovers, and textareas */
+.layout-sidebar::-webkit-scrollbar,
+.p-select-list-container::-webkit-scrollbar,
+.p-autocomplete-overlay::-webkit-scrollbar,
+.p-datepicker-panel::-webkit-scrollbar,
+.erp-menu-popover::-webkit-scrollbar,
+textarea::-webkit-scrollbar,
+.p-textarea::-webkit-scrollbar {
+    width: var(--scrollbar-size-sm);
+    height: var(--scrollbar-size-sm);
+}
+
+.layout-sidebar::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+}
+
+.layout-sidebar:hover::-webkit-scrollbar-thumb,
+.layout-sidebar:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+}
+
+.layout-sidebar:hover::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Utility to hide scrollbars where horizontal pill strips scroll silently */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Firefox fallback only — kept inside @supports so Chrome/Edge 121+ never disables ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .layout-sidebar {
+        scrollbar-color: transparent transparent;
+    }
+
+    .layout-sidebar:hover {
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+}
+
+/* View Transitions API: Bottom-Right Circular Dark Mode Bubble */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-to-dark::view-transition-old(root) {
+    z-index: 1;
+}
+
+html.theme-to-dark::view-transition-new(root) {
+    z-index: 99999;
+}
+
+html.theme-to-light::view-transition-old(root) {
+    z-index: 99999;
+}
+
+html.theme-to-light::view-transition-new(root) {
+    z-index: 1;
+}
+
+/* Suppress inner CSS transitions during theme snapshot capture so cards never flash */
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+    transition: none !important;
+    animation: none !important;
+}
+
+/* DOM circular fallback for browsers without View Transitions API */
+.theme-bubble-fallback {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    pointer-events: none;
+    will-change: clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
 }

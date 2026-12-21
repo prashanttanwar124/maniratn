@@ -1,7 +1,9 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { Building2 } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
@@ -238,35 +240,49 @@ const currentTabTitle = computed(() => {
         <Head title="Business Settings" />
 
         <SettingsLayout>
+            <PageHeader
+                title="Business Profile & Store Settings"
+                subtitle="Configure showroom identity, GST details, thermal barcode sizing, and customer QR standees."
+                :icon="Building2"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Administration' }, { label: 'Business Profile' }]"
+            >
+                <template #meta>
+                    <span
+                        v-if="form.isDirty"
+                        class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 border border-amber-200"
+                    >
+                        Unsaved Changes
+                    </span>
+                    <span
+                        v-if="form.recentlySuccessful"
+                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200"
+                    >
+                        Saved
+                    </span>
+                </template>
+                <template #actions>
+                    <Button
+                        label="Save Changes"
+                        icon="pi pi-check"
+                        severity="primary"
+                        size="small"
+                        :loading="form.processing"
+                        :disabled="form.processing"
+                        @click="saveBusinessProfile"
+                    />
+                </template>
+            </PageHeader>
+
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
                 <!-- Main Settings Panel -->
-                <div class="erp-panel overflow-hidden border border-surface-200 bg-white shadow-sm rounded-xl">
-                    <!-- Top Action Header with Sticky Save Button -->
-                    <div class="px-6 py-5 sm:px-8 border-b border-surface-200 bg-white sticky top-0 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="erp-panel overflow-hidden border border-surface-200 bg-white">
+                    <!-- Section Sub-Header -->
+                    <div class="px-5 py-4 border-b border-surface-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <div class="flex items-center gap-2.5">
-                                <h2 class="text-lg font-bold text-surface-900 tracking-tight">{{ currentTabTitle }}</h2>
-                                <span v-if="form.isDirty" class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                                    Unsaved
-                                </span>
-                            </div>
+                            <h2 class="text-base font-bold text-surface-900 tracking-tight">{{ currentTabTitle }}</h2>
                             <p class="mt-0.5 text-xs text-surface-500">
-                                Configure showroom identity, thermal barcode sizing, and customer QR standees.
+                                Keep showroom metadata accurate across invoices, standees, and printed barcode tags.
                             </p>
-                        </div>
-                        <div class="flex items-center gap-3 shrink-0">
-                            <span v-if="form.recentlySuccessful" class="text-xs font-semibold text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">
-                                <i class="pi pi-check-circle"></i> Saved
-                            </span>
-                            <Button
-                                label="Save Changes"
-                                icon="pi pi-check"
-                                severity="primary"
-                                size="small"
-                                :loading="form.processing"
-                                :disabled="form.processing"
-                                @click="saveBusinessProfile"
-                            />
                         </div>
                     </div>
 

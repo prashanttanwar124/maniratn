@@ -13,13 +13,18 @@ use Carbon\Carbon;
 class MortgageController extends Controller
 {
     // 1. Show List (With total owed calculation)
-    public function index()
+    public function index(Request $request)
     {
+        $perPage = in_array((int) $request->input('per_page', 10), [10, 20, 50, 100], true)
+            ? (int) $request->input('per_page', 10)
+            : 10;
+
         return Inertia::render('mortgages/Index', [
             'mortgages' => Mortgage::with(['customer', 'payments']) // 👈 Load payments
                 ->where('status', 'ACTIVE')
                 ->latest()
-                ->paginate(10),
+                ->paginate($perPage)
+                ->withQueryString(),
             'customers' => Customer::select('id', 'name', 'mobile')->get()
         ]);
     }

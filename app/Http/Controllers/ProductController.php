@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Purity;
 use App\Models\Supplier;
 use App\Services\BarcodeLabelPdfService;
+use App\Services\InventoryDayReportService;
 use App\Support\Inventory\GoldProductRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -78,10 +79,15 @@ class ProductController extends Controller
             ->sortByDesc('items_count')
             ->values();
 
+        $perPage = in_array((int) $request->input('per_page', 10), [10, 20, 50, 100], true)
+            ? (int) $request->input('per_page', 10)
+            : 10;
+
         $paginatedProducts = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(10)
+            ->paginate($perPage)
+            ->withQueryString()
             ->through(function (Product $product) {
                 $soldInvoice = null;
                 if ($product->is_sold) {
@@ -474,5 +480,29 @@ class ProductController extends Controller
         $options = $request->only(['paper_width', 'paper_height', 'barcode_width', 'barcode_height', 'store_suffix', 'show_guides']);
 
         return $barcodeLabelPdfService->stream($labels, 'product-barcodes.pdf', $options);
+    }
+
+    public function reportPdf(Request $request, InventoryDayReportService $reportService)
+    {
+        $validated = $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date'],
+            'category_id' => ['nullable', 'integer'],
+            'supplier_id' => ['nullable', 'integer'],
+            'counter_id' => ['nullable', 'integer'],
+            'purity_id' => ['nullable', 'integer'],
+            'stock_status' => ['nullable', Rule::in(['all', 'available', 'sold'])],
+            'include_in_stock_list' => ['nullable', 'boolean'],
+            'disposition' => ['nullable', Rule::in(['attachment', 'inline'])],
+        ]);
+
+        $inline = ($validated['disposition'] ?? 'attachment') === 'inline';
+
+        return $reportService->renderPdfResponse(
+            'GOLD',
+            $validated,
+            $request->user()?->name,
+            $inline
+        );
     }
 }

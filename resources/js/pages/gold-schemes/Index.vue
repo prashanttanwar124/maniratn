@@ -1,6 +1,9 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
+import { Sparkles } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 import Button from 'primevue/button';
@@ -9,8 +12,6 @@ import DataTable from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
 import InputNumber from 'primevue/inputnumber';
 import InputText from 'primevue/inputtext';
-import IconField from 'primevue/iconfield';
-import InputIcon from 'primevue/inputicon';
 import Select from 'primevue/select';
 import Tag from 'primevue/tag';
 import Textarea from 'primevue/textarea';
@@ -377,32 +378,29 @@ const filteredCustomerSchemes = computed(() => {
     <AppLayout>
         <Toast />
 
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-end">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Gold Schemes</h1>
-                            <Tag value="Customer Savings Desk" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm leading-6 text-surface-600">
-                            Run customer savings schemes with a cleaner month-by-month workflow. Add fresh schemes, import running ones safely, and keep maturity progress visible without mixing up the vault trail.
-                        </p>
-
-                    </div>
-
-                    <div class="flex justify-start xl:justify-end">
-                        <Button
-                            type="button"
-                            icon="pi pi-info-circle"
-                            label="How It Works"
-                            text
-                            severity="secondary"
-                            @click="helpDialog = true"
-                        />
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Gold Schemes"
+                subtitle="Run customer savings schemes with month-by-month installments, safe imports, and maturity tracking."
+                :icon="Sparkles"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Finance & CRM' }, { label: 'Gold Schemes' }]"
+            >
+                <template #meta>
+                    <Tag value="Customer Savings Desk" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button
+                        type="button"
+                        icon="pi pi-info-circle"
+                        label="How It Works"
+                        outlined
+                        severity="secondary"
+                        size="small"
+                        @click="helpDialog = true"
+                    />
+                    <Button label="Add Gold Scheme" icon="pi pi-user-plus" size="small" @click="openEnrollDialog" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="erp-stat-card">
@@ -436,10 +434,7 @@ const filteredCustomerSchemes = computed(() => {
                         </div>
 
                         <div class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,20rem)_12rem_auto]">
-                            <IconField class="erp-icon-field w-full">
-                                <InputIcon class="pi pi-search text-surface-400" />
-                                <InputText v-model="searchTerm" placeholder="Search scheme, customer, mobile" class="w-full" />
-                            </IconField>
+                            <SearchInput v-model="searchTerm" placeholder="Search scheme, customer, mobile" />
 
                             <Select v-model="statusFilter" :options="statusOptions" optionLabel="label" optionValue="value" />
 
@@ -449,7 +444,7 @@ const filteredCustomerSchemes = computed(() => {
                 </div>
 
                 <div class="p-4">
-                        <DataTable :value="filteredCustomerSchemes" stripedRows rowHover tableStyle="min-width: 100%">
+                        <DataTable :value="filteredCustomerSchemes" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 100%">
                             <template #empty>
                                 <div class="py-12 text-center text-surface-500">No schemes match the current search or status filter.</div>
                             </template>
@@ -731,7 +726,7 @@ const filteredCustomerSchemes = computed(() => {
                     </div>
                 </div>
 
-                <DataTable v-if="selectedScheme" :value="selectedScheme.installments || []" stripedRows rowHover tableStyle="min-width: 100%">
+                <DataTable v-if="selectedScheme" :value="selectedScheme.installments || []" rowHover tableStyle="min-width: 100%">
                     <template #empty>
                         <div class="py-12 text-center text-surface-500">No installments generated for this scheme yet.</div>
                     </template>

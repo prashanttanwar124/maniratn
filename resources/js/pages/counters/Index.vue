@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useForm, usePage } from '@inertiajs/vue3';
+import { LayoutGrid } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
@@ -100,19 +103,20 @@ const deleteCounter = () => {
 
 <template>
     <AppLayout>
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Counters</h1>
-                            <Tag value="Gold & Silver" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm text-surface-600">Manage counter names used to locate gold and silver products in the shop.</p>
-                    </div>
-                    <Button label="New Counter" icon="pi pi-plus" severity="contrast" @click="openCreateDialog" />
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Counters"
+                subtitle="Manage counter names used to locate gold and silver products in the shop."
+                :icon="LayoutGrid"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Inventory' }, { label: 'Counters' }]"
+            >
+                <template #meta>
+                    <Tag value="Gold & Silver" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Counter" icon="pi pi-plus" size="small" @click="openCreateDialog" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="erp-stat-card">
@@ -138,14 +142,14 @@ const deleteCounter = () => {
                         <h2 class="text-lg font-semibold text-surface-900">Counter Register</h2>
                         <p class="mt-1 text-sm text-surface-500">Linked counters cannot be deleted.</p>
                     </div>
-                    <div>
+                    <div class="w-full sm:w-72">
                         <label class="mb-2 block text-sm font-medium text-surface-700">Search</label>
-                        <InputText v-model="searchTerm" placeholder="Search counter name" class="w-full sm:w-72" />
+                        <SearchInput v-model="searchTerm" placeholder="Search counter name" />
                     </div>
                 </div>
 
                 <div class="p-4">
-                    <DataTable :value="filteredCounters" stripedRows rowHover tableStyle="min-width: 42rem">
+                    <DataTable :value="filteredCounters" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 42rem">
                         <template #empty><div class="py-12 text-center text-surface-500">No counters found.</div></template>
                         <Column field="name" header="Counter Name" />
                         <Column field="gold_items_count" header="Gold Items" style="width: 130px" />

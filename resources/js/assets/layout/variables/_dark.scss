@@ -1,5 +1,11 @@
-:root[class*='dark'] {
-    --surface-ground: var(--p-surface-950);
-    --code-background: var(--p-surface-800);
-    --code-color: var(--p-surface-100);
+:root[class*='dark'],
+:root.app-dark {
+    color-scheme: dark;
+    --surface-ground: #091413;
+    --surface-card: #122422;
+    --surface-overlay: #152b28;
+    --surface-hover: #1b3633;
+    --surface-border: rgba(226, 238, 236, 0.11);
+    --text-color: #edf6f4;
+    --text-color-secondary: #9ab3ae;
 }

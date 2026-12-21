@@ -20,6 +20,10 @@ class CustomerController extends Controller
         $search = trim((string) $request->input('search', ''));
         $today = Carbon::today();
 
+        $perPage = in_array((int) $request->input('per_page', 10), [10, 20, 50, 100], true)
+            ? (int) $request->input('per_page', 10)
+            : 10;
+
         // 1. Get All Customers (with calculated Balance & Spend)
         // We use 'withSum' to calculate totals without loading thousands of transaction rows
         $customers = Customer::query()
@@ -37,7 +41,7 @@ class CustomerController extends Controller
                         ->orWhere('membership_id', 'like', "%{$search}%");
                 });
             })
-            ->paginate(5)
+            ->paginate($perPage)
             ->withQueryString()
             ->through(function ($customer) use ($today) {
                 $data = $customer->toArray();
@@ -110,20 +114,23 @@ class CustomerController extends Controller
     }
 
 
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
+        $perPage = in_array((int) $request->input('per_page', 10), [10, 20, 50, 100], true)
+            ? (int) $request->input('per_page', 10)
+            : 10;
 
         // 1. FAST MATH: Let SQL calculate the totals (Super fast even with 1M rows)
         // We use the query builder () to run SUM in the database
         $totalSales = $customer->transactions()->where('type', 'SALE')->sum('amount');
         $totalPaid  = $customer->transactions()->where('type', 'PAYMENT')->sum('amount');
 
-        // 2. PAGINATION: Only fetch 15 rows for the table
+        // 2. PAGINATION
         $transactions = $customer->transactions()->with('user')
             ->orderBy('date', 'desc')
-            ->orderBy('id', 'desc') // Fallback sort
-            ->paginate(5) // <--- This is the Magic
+            ->orderBy('id', 'desc')
+            ->paginate($perPage)
             ->withQueryString(); // Keeps filters if you add them later
 
         $baseUrl = $this->publicBaseUrl();

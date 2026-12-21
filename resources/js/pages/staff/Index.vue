@@ -1,7 +1,10 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
+import { IdCard } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -140,24 +143,20 @@ const deleteStaff = () => {
 <template>
     <AppLayout>
         <Toast />
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Staff Management</h1>
-                            <Tag value="People Ops" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm leading-6 text-surface-600">
-                            Manage employee profiles, designation, salary, joining date, and link each person to a POS user for attendance and access control.
-                        </p>
-                    </div>
-
-                    <div class="flex justify-start lg:justify-end">
-                        <Button label="New Staff" icon="pi pi-user-plus" @click="openStaffDialog()" />
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Staff Management"
+                subtitle="Manage employee profiles, designation, salary, and link each person to a POS user account."
+                :icon="IdCard"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Partners & Team' }, { label: 'Staff' }]"
+            >
+                <template #meta>
+                    <Tag value="People Ops" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Staff" icon="pi pi-user-plus" size="small" @click="openStaffDialog()" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="erp-stat-card">
@@ -192,7 +191,7 @@ const deleteStaff = () => {
 
                         <div class="w-full lg:max-w-sm">
                             <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]">
-                                <InputText v-model="search" placeholder="Search staff..." class="w-full" />
+                                <SearchInput v-model="search" placeholder="Search staff..." />
                                 <Select
                                     v-model="statusFilter"
                                     :options="[
@@ -210,7 +209,7 @@ const deleteStaff = () => {
                 </div>
 
                 <div class="p-4">
-                    <DataTable :value="staff" stripedRows rowHover tableStyle="min-width: 72rem">
+                    <DataTable :value="staff" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 72rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No staff records found.</div>
                         </template>

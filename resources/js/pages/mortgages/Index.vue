@@ -1,7 +1,9 @@
 <script setup>
 import CustomerSelector from '@/components/CustomerSelector.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
+import { Landmark } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import Column from 'primevue/column';
 import DataTable from 'primevue/datatable';
@@ -126,12 +128,12 @@ const paymentTypes = [
 ];
 
 const onPageChange = (event) => {
-    const newPage = event.page + 1;
+    const newRows = event.rows || props.mortgages.per_page;
+    const newPage = newRows !== props.mortgages.per_page ? 1 : event.page + 1;
 
-    // Reload page with new data
     router.get(
         route('mortgages.index'),
-        { page: newPage },
+        { page: newPage, per_page: newRows },
         {
             preserveScroll: true,
             preserveState: true,
@@ -144,23 +146,24 @@ const tableData = computed(() => props.customers.data);
 
 <template>
     <AppLayout>
-        <div class="space-y-6 p-4">
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <div class="flex items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Active Mortgages (Girvi)</h1>
-                            <Tag value="Loan & Collateral" severity="secondary" />
-                        </div>
-                        <p class="mt-1 text-sm text-surface-500">Track mortgaged gold items, principal loan amounts, and customer collateral safely.</p>
-                    </div>
-                    <Button label="New Mortgage" icon="pi pi-plus" @click="openCreate" />
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Active Mortgages (Girvi)"
+                subtitle="Track mortgaged gold items, principal loan amounts, and customer collateral safely."
+                :icon="Landmark"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Finance & CRM' }, { label: 'Mortgages' }]"
+            >
+                <template #meta>
+                    <Tag value="Loan & Collateral" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Mortgage" icon="pi pi-plus" size="small" @click="openCreate" />
+                </template>
+            </PageHeader>
 
             <div class="erp-panel overflow-hidden !p-0">
                 <div class="p-4">
-                    <DataTable :value="mortgages.data" stripedRows rowHover tableStyle="min-width: 50rem">
+                    <DataTable :value="mortgages.data" rowHover tableStyle="min-width: 50rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No active mortgages found.</div>
                         </template>
@@ -207,9 +210,11 @@ const tableData = computed(() => props.customers.data);
                     :rows="mortgages.per_page"
                     :totalRecords="mortgages.total"
                     :first="(mortgages.current_page - 1) * mortgages.per_page"
+                    :rowsPerPageOptions="[10, 20, 50, 100]"
+                    template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
+                    currentPageReportTemplate="Showing {first}–{last} of {totalRecords}"
                     @page="onPageChange"
-                    class="border-t border-surface-200"
-                ></Paginator>
+                />
             </div>
 
             <Dialog v-model:visible="showCreateModal" header="Add New Girvi" :modal="true" :style="{ width: '500px' }">

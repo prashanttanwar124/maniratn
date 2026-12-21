@@ -7,10 +7,12 @@ import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import DeleteUser from '@/components/DeleteUser.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
+import PageHeader from '@/components/PageHeader.vue';
 
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { UserCircle } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 import { computed } from 'vue';
@@ -40,6 +42,13 @@ const isAdmin = computed(() => role === 'admin' || Boolean((page.props.auth?.can
         <Head title="Profile settings" />
 
         <SettingsLayout>
+            <PageHeader
+                title="My Profile"
+                subtitle="Update your personal account name, email address, and verification status."
+                :icon="UserCircle"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Administration' }, { label: 'Profile' }]"
+            />
+
             <div class="grid grid-cols-1 gap-6" :class="isAdmin ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : 'max-w-4xl'">
                 <div class="erp-panel p-6">
                     <HeadingSmall title="Profile Information" description="Update your account name and email address used across the ERP." />

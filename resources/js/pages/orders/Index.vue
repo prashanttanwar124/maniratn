@@ -1,7 +1,8 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { CheckCircle, Clock, Hammer, Scale, Truck } from 'lucide-vue-next';
+import { CheckCircle, ClipboardList, Clock, Hammer, Scale, Truck } from 'lucide-vue-next';
 import { useToast } from 'primevue/usetoast';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
@@ -507,24 +508,21 @@ watch(
 <template>
     <AppLayout>
         <Toast />
-        <div class="space-y-6">
-            <!-- Header -->
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Production Pipeline</h1>
-                            <Tag value="Workshop" severity="secondary" />
-                            <Tag :value="isDayOpen ? 'Day Open' : 'Day Closed'" :severity="isDayOpen ? 'success' : 'danger'" />
-                        </div>
-                        <p class="mt-1 text-sm text-surface-500">Track order items from request to assignment, production movement, and ready-for-billing handoff.</p>
-                    </div>
-
-                    <div class="flex shrink-0 flex-wrap items-center gap-2">
-                        <Button label="New Order" icon="pi pi-plus" @click="openCreateDialog" :disabled="!isDayOpen" />
-                    </div>
-                </div>
-            </div>
+        <div class="space-y-5">
+            <PageHeader
+                title="Production Pipeline"
+                subtitle="Track order items from request to assignment, production movement, and ready-for-billing handoff."
+                :icon="ClipboardList"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Orders' }]"
+            >
+                <template #meta>
+                    <Tag value="Workshop" severity="secondary" />
+                    <Tag :value="isDayOpen ? 'Day Open' : 'Day Closed'" :severity="isDayOpen ? 'success' : 'danger'" />
+                </template>
+                <template #actions>
+                    <Button label="New Order" icon="pi pi-plus" size="small" @click="openCreateDialog" :disabled="!isDayOpen" />
+                </template>
+            </PageHeader>
 
             <!-- Stats -->
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -646,7 +644,7 @@ watch(
                             </div>
 
                             <div class="bg-white">
-                                <DataTable :value="orders.NEW" stripedRows rowHover paginator :rows="10" dataKey="id" tableStyle="min-width: 58rem">
+                                <DataTable :value="orders.NEW" rowHover paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" dataKey="id" tableStyle="min-width: 58rem">
                                     <template #empty>
                                         <div class="py-12 text-center text-surface-500">No pending orders</div>
                                     </template>
@@ -718,7 +716,7 @@ watch(
                             </div>
 
                             <div class="bg-white">
-                                <DataTable :value="orders.ASSIGNED" stripedRows rowHover paginator :rows="10" dataKey="id" tableStyle="min-width: 62rem">
+                                <DataTable :value="orders.ASSIGNED" rowHover paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" dataKey="id" tableStyle="min-width: 62rem">
                                     <template #empty>
                                         <div class="py-12 text-center text-surface-500">No items in production</div>
                                     </template>
@@ -795,7 +793,7 @@ watch(
                             </div>
 
                             <div class="bg-white">
-                                <DataTable :value="orders.READY" stripedRows rowHover paginator :rows="10" dataKey="id" tableStyle="min-width: 56rem">
+                                <DataTable :value="orders.READY" rowHover paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" dataKey="id" tableStyle="min-width: 56rem">
                                     <template #empty>
                                         <div class="py-12 text-center text-surface-500">No items ready for billing</div>
                                     </template>
@@ -1165,7 +1163,7 @@ watch(
                     </div>
 
                     <div class="p-4">
-                        <DataTable :value="selectedItem?.transactions || []" size="small" stripedRows scrollable scrollHeight="160px">
+                        <DataTable :value="selectedItem?.transactions || []" size="small" scrollable scrollHeight="160px">
                             <template #empty>
                                 <div class="p-6 text-center text-sm text-surface-500">No transactions yet</div>
                             </template>

@@ -1,6 +1,8 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage, router } from '@inertiajs/vue3';
+import { LayoutDashboard } from 'lucide-vue-next';
 import { computed, ref, reactive, watch } from 'vue';
 import axios from 'axios';
 
@@ -353,68 +355,51 @@ const taskPriorityClass = (priority) => {
 
 <template>
     <AppLayout>
-        <div class="mx-auto max-w-7xl space-y-4 font-sans pb-12">
-            <!-- ========================================== -->
-            <!-- 1. COUNTER & STAFF HEADER                  -->
-            <!-- ========================================== -->
-            <div class="erp-page-header border border-surface-200 bg-white p-5 shadow-2xs">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div class="flex items-center gap-3.5">
-                        <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-surface-900 text-sm font-bold text-white shadow-xs">
-                            {{ getInitials(user.name) }}
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2.5">
-                                <h2 class="text-xl font-bold tracking-tight text-surface-900">
-                                    {{ greeting }}, {{ user.name }}
-                                </h2>
-                                <span
-                                    class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold"
-                                    :class="isDayOpen ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-rose-50 text-rose-700 border border-rose-300'"
-                                >
-                                    <span class="h-1.5 w-1.5 rounded-full" :class="isDayOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
-                                    {{ isDayOpen ? 'Store Open' : 'Register Closed' }}
-                                </span>
+        <div class="space-y-5 font-sans pb-8">
+            <PageHeader
+                :title="`${greeting}, ${user.name}`"
+                subtitle="Showroom Sales & Counter Terminal — Billing, order deliveries, and customer follow-up."
+                :icon="LayoutDashboard"
+                :breadcrumbs="[{ label: 'Core Operations' }, { label: 'Staff Desk' }]"
+            >
+                <template #meta>
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                        :class="isDayOpen ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
+                    >
+                        <span class="h-1.5 w-1.5 rounded-full" :class="isDayOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
+                        {{ isDayOpen ? 'Store Open' : 'Register Closed' }}
+                    </span>
 
-                                <span
-                                    v-if="my_attendance?.status === 'PRESENT'"
-                                    class="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 border border-teal-300"
-                                >
-                                    <i class="pi pi-check text-[10px]"></i>
-                                    In at {{ my_attendance.check_in_at }}
-                                </span>
-                                <Link
-                                    v-else
-                                    :href="route('attendance-terminal.show')"
-                                    class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-300 hover:bg-amber-100 transition"
-                                >
-                                    <i class="pi pi-clock text-[10px]"></i>
-                                    Punch In
-                                </Link>
-                            </div>
-                            <p class="mt-1 text-xs text-surface-500">Showroom Sales & Counter Terminal &bull; Billing, order deliveries, and customer follow-up.</p>
-                        </div>
-                    </div>
-
-                    <!-- Header Action Buttons -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <Button
-                            v-if="can.manage_daily_rates"
-                            label="Market Rates"
-                            icon="pi pi-pencil"
-                            size="small"
-                            outlined
-                            severity="secondary"
-                            class="!border-surface-300 hover:!border-surface-900"
-                            @click="showRateDialog = true"
-                        />
-
-                        <Link v-if="can.manage_invoices" :href="route('invoices.create')">
-                            <Button label="New Bill" icon="pi pi-plus" size="small" class="!bg-surface-900 !text-white !border-surface-900 hover:!bg-surface-800 shadow-xs" />
-                        </Link>
-                    </div>
-                </div>
-            </div>
+                    <span
+                        v-if="my_attendance?.status === 'PRESENT'"
+                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 border border-emerald-200"
+                    >
+                        In at {{ my_attendance.check_in_at }}
+                    </span>
+                    <Link
+                        v-else
+                        :href="route('attendance-terminal.show')"
+                        class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200 hover:bg-amber-100 transition"
+                    >
+                        Punch In
+                    </Link>
+                </template>
+                <template #actions>
+                    <Button
+                        v-if="can.manage_daily_rates"
+                        label="Market Rates"
+                        icon="pi pi-pencil"
+                        size="small"
+                        outlined
+                        severity="secondary"
+                        @click="showRateDialog = true"
+                    />
+                    <Link v-if="can.manage_invoices" :href="route('invoices.create')">
+                        <Button label="New Bill" icon="pi pi-plus" size="small" />
+                    </Link>
+                </template>
+            </PageHeader>
 
             <!-- Zero Rates Warning Banner -->
             <div v-if="hasZeroRates" class="flex items-center justify-between rounded-lg border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 shadow-xs">

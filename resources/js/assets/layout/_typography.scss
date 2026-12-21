@@ -4,52 +4,56 @@ h3,
 h4,
 h5,
 h6 {
-    margin: 1.5rem 0 1rem 0;
+    margin: 0;
     font-family: inherit;
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
     color: var(--text-color);
-
-    &:first-child {
-        margin-top: 0;
-    }
 }
 
 h1 {
-    font-size: 2.5rem;
+    font-size: 1.35rem;
+    font-weight: 800;
 }
 
 h2 {
-    font-size: 2rem;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
 h3 {
-    font-size: 1.75rem;
+    font-size: 1.02rem;
+    font-weight: 700;
 }
 
 h4 {
-    font-size: 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
 }
 
 h5 {
-    font-size: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
 }
 
 h6 {
-    font-size: 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
 }
 
 mark {
-    background: #fff8e1;
-    padding: 0.25rem 0.4rem;
-    border-radius: var(--content-border-radius);
-    font-family: monospace;
+    background: color-mix(in srgb, var(--maniratn-gold) 18%, transparent);
+    color: inherit;
+    padding: 0.15rem 0.35rem;
+    border-radius: 6px;
+    font-family: inherit;
 }
 
 blockquote {
     margin: 1rem 0;
-    padding: 0 2rem;
-    border-left: 4px solid #90a4ae;
+    padding: 0 1.25rem;
+    border-left: 3px solid var(--maniratn-border-strong);
 }
 
 hr {
@@ -59,10 +63,6 @@ hr {
 }
 
 p {
-    margin: 0 0 1rem 0;
+    margin: 0;
     line-height: 1.5;
-
-    &:last-child {
-        margin-bottom: 0;
-    }
 }

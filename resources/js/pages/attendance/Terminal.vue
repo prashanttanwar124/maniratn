@@ -1,6 +1,8 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
 import axios from 'axios';
 import { Head } from '@inertiajs/vue3';
+import { CalendarClock } from 'lucide-vue-next';
 import { route } from 'ziggy-js';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
@@ -246,32 +248,27 @@ onMounted(() => {
 <template>
     <Head title="Attendance Terminal" />
 
-    <div class="min-h-screen bg-surface-50 px-4 py-5 md:px-6 md:py-6">
+    <div class="min-h-screen px-4 py-5 md:px-6 md:py-6">
         <div class="mx-auto max-w-4xl space-y-5">
-            <div class="erp-page-header border border-surface-200 bg-white px-5 py-5 mb-0">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#b07b24]">Attendance Terminal</p>
-                        <h1 class="mt-2 text-2xl font-semibold text-surface-900">Staff Attendance</h1>
-                        <p class="mt-2 max-w-2xl text-sm text-surface-500">
-                            This screen is only for attendance. Staff can enter their passcode or tap their NFC card, then choose the correct action shown on screen.
-                        </p>
-                    </div>
+            <PageHeader
+                title="Staff Attendance"
+                subtitle="Enter your passcode or tap your NFC card, then choose the action shown on screen."
+                eyebrow="Attendance Terminal"
+                :icon="CalendarClock"
+            />
 
-                    <div class="grid gap-3 sm:grid-cols-3 lg:w-[400px]">
-                        <div class="erp-stat-card border border-surface-200 bg-surface-0 px-4 py-3">
-                            <p class="text-xs uppercase tracking-wide text-surface-500">Today</p>
-                            <p class="mt-1 text-sm font-medium text-surface-900">{{ todayLabel }}</p>
-                        </div>
-                        <div class="erp-stat-card border border-surface-200 bg-surface-0 px-4 py-3">
-                            <p class="text-xs uppercase tracking-wide text-surface-500">Step 1</p>
-                            <p class="mt-1 text-sm font-medium text-surface-900">Enter passcode</p>
-                        </div>
-                        <div class="erp-stat-card border border-surface-200 bg-surface-0 px-4 py-3">
-                            <p class="text-xs uppercase tracking-wide text-surface-500">Step 2</p>
-                            <p class="mt-1 text-sm font-medium text-surface-900">Tap action</p>
-                        </div>
-                    </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+                <div class="erp-stat-card">
+                    <span class="erp-stat-card__label">Today</span>
+                    <p class="mt-1 text-sm font-semibold text-surface-900">{{ todayLabel }}</p>
+                </div>
+                <div class="erp-stat-card">
+                    <span class="erp-stat-card__label">Step 1</span>
+                    <p class="mt-1 text-sm font-semibold text-surface-900">Enter passcode or tap NFC</p>
+                </div>
+                <div class="erp-stat-card">
+                    <span class="erp-stat-card__label">Step 2</span>
+                    <p class="mt-1 text-sm font-semibold text-surface-900">Confirm attendance action</p>
                 </div>
             </div>
 

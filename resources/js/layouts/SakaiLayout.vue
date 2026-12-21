@@ -101,9 +101,7 @@ watch(
 <template>
     <div class="layout-wrapper" :class="containerClass">
         <AppTopbar @openAskAi="askAiVisible = true" />
-        <div class="layout-sidebar">
-            <AppSidebar />
-        </div>
+        <AppSidebar />
         <div class="layout-main-container">
             <div class="layout-main">
                 <Toast />

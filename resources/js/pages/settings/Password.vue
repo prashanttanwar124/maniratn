@@ -7,8 +7,10 @@ import { edit } from '@/routes/user-password';
 import { Form, Head } from '@inertiajs/vue3';
 
 import HeadingSmall from '@/components/HeadingSmall.vue';
+import PageHeader from '@/components/PageHeader.vue';
 
 import { type BreadcrumbItem } from '@/types';
+import { KeyRound } from 'lucide-vue-next';
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
 
@@ -25,6 +27,13 @@ const breadcrumbItems: BreadcrumbItem[] = [
         <Head title="Password settings" />
 
         <SettingsLayout>
+            <PageHeader
+                title="Security & Password"
+                subtitle="Update your ERP login password regularly to keep store financial records protected."
+                :icon="KeyRound"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Administration' }, { label: 'Password' }]"
+            />
+
             <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
                 <div class="erp-panel p-6">
                     <HeadingSmall title="Update Password" description="Use a strong password to keep your account secure." />

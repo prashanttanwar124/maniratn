@@ -1,7 +1,10 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
+import { Truck } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -132,26 +135,20 @@ const deleteRecord = () => {
 <template>
     <AppLayout>
         <Toast />
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-5">
-                    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                        <div class="max-w-3xl">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Supplier Desk</h1>
-                                <Tag value="Vendor Relations" severity="secondary" />
-                            </div>
-                            <p class="mt-2 text-sm leading-6 text-surface-600">
-                                Manage supplier relationships, review cash and gold exposure, and jump directly into supplier ledgers for settlement.
-                            </p>
-                        </div>
-
-                        <div class="flex justify-start lg:justify-end">
-                            <Button label="New Supplier" icon="pi pi-plus" @click="openSupplierDialog()" :disabled="!isDayOpen" />
-                        </div>
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Supplier Desk"
+                subtitle="Manage supplier relationships, review cash and gold exposure, and open supplier ledgers."
+                :icon="Truck"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Partners & Team' }, { label: 'Suppliers' }]"
+            >
+                <template #meta>
+                    <Tag value="Vendor Relations" severity="secondary" />
+                </template>
+                <template #actions>
+                    <Button label="New Supplier" icon="pi pi-plus" size="small" @click="openSupplierDialog()" :disabled="!isDayOpen" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="erp-stat-card">
@@ -233,13 +230,13 @@ const deleteRecord = () => {
                         </div>
 
                         <div class="w-full lg:max-w-sm">
-                            <InputText v-model="search" placeholder="Search suppliers..." class="w-full" />
+                            <SearchInput v-model="search" placeholder="Search suppliers..." />
                         </div>
                     </div>
                 </div>
 
                 <div class="p-4">
-                    <DataTable :value="suppliers" stripedRows rowHover tableStyle="min-width: 72rem">
+                    <DataTable :value="suppliers" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 72rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No suppliers found.</div>
                         </template>

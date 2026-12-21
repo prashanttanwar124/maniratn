@@ -1,7 +1,10 @@
 <script setup>
+import PageHeader from '@/components/PageHeader.vue';
+import SearchInput from '@/components/SearchInput.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import throttle from 'lodash/throttle';
+import { CalendarClock } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -204,20 +207,17 @@ const deleteReason = () => {
     <AppLayout>
         <Toast />
 
-        <div class="space-y-6">
-            <section class="erp-page-header border border-surface-200 bg-white px-5 py-6">
-                <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <h1 class="text-2xl font-semibold tracking-tight text-surface-900">Attendance</h1>
-                            <Tag value="Admin Review" severity="secondary" />
-                        </div>
-                        <p class="mt-2 text-sm leading-6 text-surface-600">
-                            Review daily staff attendance, see who is in store or out, and correct mistaken checkouts with a proper note.
-                        </p>
-                    </div>
-                </div>
-            </section>
+        <div class="space-y-5">
+            <PageHeader
+                title="Attendance"
+                subtitle="Review daily staff attendance, see who is in store or out, and correct checkouts with a note."
+                :icon="CalendarClock"
+                :breadcrumbs="[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Partners & Team' }, { label: 'Attendance' }]"
+            >
+                <template #meta>
+                    <Tag value="Admin Review" severity="secondary" />
+                </template>
+            </PageHeader>
 
             <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="erp-stat-card border border-surface-200 bg-white px-5 py-4">
@@ -289,14 +289,14 @@ const deleteReason = () => {
 
                         <div class="grid gap-3 sm:grid-cols-3 lg:w-[700px]">
                             <Calendar v-model="formattedDate" dateFormat="yy-mm-dd" showIcon inputClass="w-full" />
-                            <InputText v-model="search" placeholder="Search staff..." class="w-full" />
+                            <SearchInput v-model="search" placeholder="Search staff..." />
                             <Select v-model="status" :options="statusOptions" optionLabel="label" optionValue="value" class="w-full" />
                         </div>
                     </div>
                 </div>
 
                 <div class="p-4">
-                    <DataTable :value="records" stripedRows rowHover tableStyle="min-width: 78rem">
+                    <DataTable :value="records" paginator :rows="10" :rowsPerPageOptions="[10, 20, 50, 100]" paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport" currentPageReportTemplate="Showing {first}–{last} of {totalRecords}" rowHover tableStyle="min-width: 78rem">
                         <template #empty>
                             <div class="py-12 text-center text-surface-500">No attendance records found for the selected date.</div>
                         </template>
