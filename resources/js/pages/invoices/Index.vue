@@ -631,7 +631,7 @@ const draftFormatCurrency = (val) =>
                     </div>
                     <p class="mt-0.5 text-xs text-surface-500">{{ selectedInvoice?.customer?.name || 'Walk-in Customer' }}</p>
 
-                    <div class="mt-3 grid grid-cols-3 gap-2.5 rounded-lg border border-surface-200/80 bg-white p-3 text-xs">
+                    <div class="mt-3 grid grid-cols-1 gap-2.5 rounded-lg border border-surface-200/80 bg-white p-3 text-xs sm:grid-cols-3">
                         <div>
                             <p class="text-surface-500">Gross Total</p>
                             <p class="mt-0.5 font-mono font-bold text-surface-900">{{ formatCurrency(selectedInvoice?.total_amount) }}</p>

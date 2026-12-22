@@ -380,7 +380,7 @@ const submitLogout = () => {
                     class="h-7.5 w-auto flex-shrink-0 object-contain transition-transform duration-150 group-hover:scale-105"
                 />
                 <div class="flex flex-col leading-none">
-                    <span class="text-[1.15rem] font-extrabold tracking-tight text-[var(--maniratn-ink)]">
+                    <span class="text-[1.02rem] sm:text-[1.15rem] font-extrabold tracking-tight text-[var(--maniratn-ink)]">
                         Karat<span class="text-[var(--maniratn-gold)]">Setu</span>
                     </span>
                     <span class="mt-0.5 hidden text-[9.5px] font-bold tracking-[0.14em] text-[var(--text-color-secondary)] uppercase sm:block">
@@ -406,11 +406,11 @@ const submitLogout = () => {
 
         <!-- 3. RIGHT ACTION RAIL: Borderless controls with subtle vertical dividers -->
         <div class="layout-topbar-actions">
-            <!-- Mobile Search Button -->
+            <!-- Mobile Search Button (< 768px only; tablet >= 768px uses center trigger) -->
             <button
                 type="button"
                 @click="openSpotlight"
-                class="layout-topbar-action topbar-mobile-only"
+                class="layout-topbar-action inline-flex md:hidden"
                 aria-label="Open command search"
                 title="Search"
             >
@@ -457,7 +457,7 @@ const submitLogout = () => {
                 <!-- Quick Actions Popover -->
                 <div
                     v-if="isQuickMenuOpen"
-                    class="erp-menu-popover absolute right-0 mt-2 w-64 rounded-[12px] p-1.5 z-50"
+                    class="erp-menu-popover absolute right-0 mt-2 w-64 max-w-[calc(100vw-1rem)] rounded-[12px] p-1.5 z-50"
                 >
                     <div class="px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--text-color-secondary)]">
                         Quick Actions
@@ -565,7 +565,7 @@ const submitLogout = () => {
                 <!-- Account Popover Menu -->
                 <div
                     v-if="isUserMenuOpen"
-                    class="erp-menu-popover absolute right-0 mt-2 w-56 rounded-[12px] py-1.5 z-50 divide-y divide-[var(--maniratn-border)]"
+                    class="erp-menu-popover absolute right-0 mt-2 w-56 max-w-[calc(100vw-1rem)] rounded-[12px] py-1.5 z-50 divide-y divide-[var(--maniratn-border)]"
                 >
                     <div class="px-3.5 py-2.5">
                         <p class="text-[0.88rem] font-bold text-[var(--maniratn-ink)] truncate">{{ pageUser?.name }}</p>

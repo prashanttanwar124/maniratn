@@ -1191,12 +1191,17 @@ body {
 /* PrimeVue Overlays & Modals */
 .p-dialog {
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100vw - 1.5rem) !important;
+    max-height: calc(100dvh - 2rem);
     border: 1px solid var(--maniratn-border-strong);
     border-radius: var(--maniratn-radius-lg) !important;
     background: var(--maniratn-panel);
     box-shadow: var(--maniratn-shadow-md);
 
     .p-dialog-header {
+        flex-shrink: 0;
         padding: 1.1rem 1.35rem;
         border-bottom: 1px solid var(--maniratn-border);
         background: var(--maniratn-panel);
@@ -1212,6 +1217,9 @@ body {
     }
 
     .p-dialog-content {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         padding: 1.25rem 1.35rem;
         background: var(--maniratn-panel);
         color: var(--maniratn-ink);
@@ -1220,6 +1228,9 @@ body {
     }
 
     .p-dialog-footer {
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        gap: 0.5rem;
         padding: 0.9rem 1.35rem;
         border-top: 1px solid var(--maniratn-border);
         background: var(--maniratn-panel-muted);
@@ -1260,6 +1271,7 @@ body {
 }
 
 .p-drawer {
+    max-width: 100vw !important;
     border-color: var(--maniratn-border-strong);
     background: var(--maniratn-panel);
     box-shadow: var(--maniratn-shadow-md);
@@ -1793,6 +1805,7 @@ textarea.karat-composer {
 
 .p-datatable-table-container {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 0;
 }
 
@@ -2074,6 +2087,14 @@ textarea.karat-composer {
     border: 1px solid var(--maniratn-border);
     border-radius: var(--maniratn-radius-sm);
     background: var(--maniratn-panel-muted);
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .erp-panel > .p-tabs > .p-tablist .p-tablist-tab-list {
@@ -2090,6 +2111,8 @@ textarea.karat-composer {
 }
 
 .p-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
     min-height: 2.3rem;
     padding: 0.48rem 0.95rem;
     border: 0;
@@ -2462,47 +2485,201 @@ textarea.karat-composer {
     overflow-x: clip;
 }
 
+.erp-native-table {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+    .page-card {
+        padding: 1rem 1.15rem;
+        gap: 0.85rem;
+    }
+
+    .page-card__main {
+        flex: 1 1 16rem;
+    }
+
+    .p-datatable-thead > tr > th,
+    .erp-native-table th {
+        padding: 0.68rem 0.9rem !important;
+    }
+
+    .p-datatable-tbody > tr > td,
+    .erp-native-table td {
+        padding: 0.72rem 0.9rem !important;
+    }
+
+    .p-paginator {
+        padding: 0.55rem 0.9rem;
+    }
+
+    .erp-panel > .p-tabs > .p-tablist .p-tablist-tab-list {
+        padding: 0.55rem 0.9rem;
+    }
+}
+
+/* Small Tablet / Large Phone (<= 768px) */
 @media (max-width: 768px) {
     .page-card {
-        padding: 1rem;
+        padding: 0.95rem 1rem;
+        gap: 0.85rem;
+    }
+
+    .page-card__icon {
+        width: 2.25rem;
+        height: 2.25rem;
     }
 
     .page-card__title {
         font-size: 1.2rem;
     }
 
+    .page-card__subtitle {
+        font-size: 0.84rem;
+    }
+
     .page-card__actions {
         width: 100%;
+        gap: 0.5rem;
+    }
+
+    .erp-stat-card {
+        padding: 0.9rem 1rem !important;
+
+        > p:nth-child(2),
+        .erp-stat-card__value {
+            font-size: 1.35rem !important;
+        }
+    }
+
+    .erp-panel > div:first-child:where([class*='border-b']) {
+        padding: 0.9rem 1rem !important;
+    }
+
+    .p-datatable-thead > tr > th,
+    .erp-native-table th {
+        padding: 0.62rem 0.78rem !important;
+        font-size: 0.7rem !important;
+    }
+
+    .p-datatable-tbody > tr > td,
+    .erp-native-table td {
+        padding: 0.66rem 0.78rem !important;
+        font-size: 0.88rem;
     }
 }
 
+/* Mobile Phone (<= 640px) */
 @media (max-width: 640px) {
     :root {
-        --maniratn-table-padding-x: 0.75rem;
-        --maniratn-table-padding-y: 0.68rem;
+        --maniratn-table-padding-x: 0.7rem;
+        --maniratn-table-padding-y: 0.62rem;
     }
 
     .card {
-        padding: 1rem;
+        padding: 0.95rem;
         border-radius: var(--maniratn-radius);
     }
 
+    .page-card {
+        padding: 0.85rem 0.95rem;
+        gap: 0.75rem;
+    }
+
+    .page-card__main {
+        gap: 0.7rem;
+        align-items: flex-start;
+    }
+
+    .page-card__icon {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 9px;
+    }
+
+    .page-card__title {
+        font-size: 1.12rem;
+    }
+
+    .page-card__subtitle {
+        font-size: 0.82rem;
+        line-height: 1.4;
+    }
+
+    .page-card__actions {
+        gap: 0.45rem;
+    }
+
+    .page-card__actions > .p-button,
+    .page-card__actions > a,
+    .page-card__actions > a > .p-button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .erp-segmented-control {
+        width: 100%;
+        border-radius: 10px !important;
+        padding: 0.25rem;
+        gap: 0.22rem;
+
+        button,
+        .segment-btn {
+            flex: 1 1 auto;
+            text-align: center;
+            border-radius: 8px;
+            padding: 0.42rem 0.65rem;
+            font-size: 0.8rem;
+        }
+    }
+
     .erp-quick-link {
-        min-height: 7.25rem;
+        min-height: 6.75rem;
     }
 
     .inventory-category-card {
         min-height: auto;
     }
 
+    .p-datatable-thead > tr > th,
+    .erp-native-table th {
+        padding: 0.56rem 0.68rem !important;
+    }
+
+    .p-datatable-tbody > tr > td,
+    .erp-native-table td {
+        padding: 0.6rem 0.68rem !important;
+        font-size: 0.85rem;
+    }
+
     .p-paginator {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        overflow-x: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.65rem 0.75rem;
+    }
+
+    .p-paginator .p-paginator-current {
+        width: 100%;
+        margin-left: 0;
+        text-align: center;
+        order: -1;
+        margin-bottom: 0.15rem;
+    }
+
+    .p-paginator .p-paginator-page,
+    .p-paginator .p-paginator-next,
+    .p-paginator .p-paginator-prev,
+    .p-paginator .p-paginator-first,
+    .p-paginator .p-paginator-last {
+        min-width: 2rem;
+        height: 2rem;
     }
 
     .p-dialog {
         width: calc(100vw - 1rem) !important;
+        max-width: calc(100vw - 1rem) !important;
         max-height: calc(100dvh - 1rem);
         border-radius: var(--maniratn-radius) !important;
     }
@@ -2510,23 +2687,51 @@ textarea.karat-composer {
     .p-dialog .p-dialog-header,
     .p-dialog .p-dialog-content,
     .p-dialog .p-dialog-footer {
-        padding-right: 1rem;
-        padding-left: 1rem;
+        padding-right: 0.95rem;
+        padding-left: 0.95rem;
+    }
+
+    .p-dialog .p-dialog-header {
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+    }
+
+    .p-dialog .p-dialog-content {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .p-dialog .p-dialog-footer {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .p-drawer-header,
+    .p-drawer-content,
+    .p-drawer-footer {
+        padding-right: 0.95rem;
+        padding-left: 0.95rem;
     }
 }
 
-@media (max-width: 420px) {
+/* Compact Phone (<= 480px) */
+@media (max-width: 480px) {
+    .p-paginator .p-paginator-first,
+    .p-paginator .p-paginator-last {
+        display: none;
+    }
+
+    /* Prevent squished 2-column form inputs inside modals on narrow phones */
+    .p-dialog .grid.grid-cols-2:not(.keep-2-cols) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .erp-stat-card {
-        padding: 0.85rem 0.95rem !important;
+        padding: 0.8rem 0.9rem !important;
     }
 
     .erp-stat-card__value,
     .erp-stat-card > p:nth-child(2) {
         font-size: 1.25rem !important;
-    }
-
-    .erp-segmented-control {
-        width: 100%;
-        justify-content: space-between;
     }
 }

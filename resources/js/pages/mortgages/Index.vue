@@ -281,7 +281,7 @@ const tableData = computed(() => props.customers.data);
             <Dialog v-model:visible="showViewModal" header="Loan Details" :modal="true" :style="{ width: '600px' }">
                 <div v-if="selectedMortgage" class="flex flex-col gap-6 pt-2">
                     <div class="rounded-lg border border-surface-200 bg-surface-50 p-4">
-                        <div class="flex gap-4">
+                        <div class="flex flex-col gap-4 sm:flex-row">
                             <div v-if="selectedMortgage.image_url" class="shrink-0">
                                 <Image :src="selectedMortgage.image_url" alt="Item" width="120" imageClass="rounded-lg border border-surface-200 object-cover" preview />
                             </div>
@@ -330,18 +330,18 @@ const tableData = computed(() => props.customers.data);
                             Receive Payment
                         </h3>
 
-                        <div class="grid grid-cols-12 items-end gap-3">
-                            <div class="col-span-5">
+                        <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-12">
+                            <div class="sm:col-span-5">
                                 <label class="mb-1 ml-1 block text-xs font-semibold text-surface-600">Amount</label>
                                 <InputNumber v-model="paymentForm.amount" mode="currency" currency="INR" locale="en-IN" placeholder="₹ 0.00" class="w-full" inputClass="w-full" />
                             </div>
 
-                            <div class="col-span-4">
+                            <div class="sm:col-span-4">
                                 <label class="mb-1 ml-1 block text-xs font-semibold text-surface-600">Payment Type</label>
                                 <Dropdown v-model="paymentForm.type" :options="paymentTypes" optionLabel="label" optionValue="value" placeholder="Select Type" class="w-full" />
                             </div>
 
-                            <div class="col-span-3">
+                            <div class="sm:col-span-3">
                                 <Button label="Add" icon="pi pi-check" class="w-full" @click="submitPayment" :disabled="!paymentForm.amount" />
                             </div>
                         </div>

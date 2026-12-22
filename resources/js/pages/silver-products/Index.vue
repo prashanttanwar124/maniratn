@@ -981,7 +981,7 @@ const copyBarcode = async (barcode) => {
                         </div>
 
                         <div class="space-y-3">
-                            <div v-for="(row, index) in batchRows" :key="index" class="grid grid-cols-[2rem_1fr_1fr_auto] items-end gap-3 rounded-md border border-surface-200 bg-white p-3 shadow-xs">
+                            <div v-for="(row, index) in batchRows" :key="index" class="grid grid-cols-1 items-end gap-3 rounded-md border border-surface-200 bg-white p-3 shadow-xs sm:grid-cols-[2rem_1fr_1fr_auto]">
                                 <div class="pb-3 text-sm font-medium text-surface-500">#{{ index + 1 }}</div>
                                 <div>
                                     <label class="mb-2 block text-xs font-medium text-surface-600">Gross Weight</label>
@@ -1007,7 +1007,7 @@ const copyBarcode = async (barcode) => {
                         </div>
                         <div>
                             <label class="mb-2 block text-sm font-medium text-surface-700">Making Charge</label>
-                            <div class="grid grid-cols-[1fr_150px] gap-2">
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_150px]">
                                 <InputNumber
                                     v-model="form.making_charge"
                                     mode="decimal"
@@ -1081,7 +1081,7 @@ const copyBarcode = async (barcode) => {
 
                     <div>
                         <label class="mb-2 block text-sm font-medium text-surface-700">Making Charge</label>
-                        <div class="grid grid-cols-[1fr_160px] gap-2">
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_160px]">
                             <InputNumber
                                 v-model="bulkForm.making_charge"
                                 mode="decimal"

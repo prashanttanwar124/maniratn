@@ -108,6 +108,7 @@
 
 /* Drawer collapse on <= 1024px */
 @media (max-width: 1024px) {
+    body:has(.layout-mobile-active),
     .blocked-scroll {
         overflow: hidden;
     }
@@ -115,7 +116,7 @@
     .layout-wrapper {
         .layout-main-container {
             margin-left: 0;
-            padding: 1.25rem 1.25rem 0 1.25rem;
+            padding: 1.15rem 1.15rem 0 1.15rem;
         }
 
         .layout-sidebar {
@@ -126,11 +127,17 @@
             width: min(19rem, 84vw);
             max-width: min(19rem, 84vw);
             height: 100dvh;
+            padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
             transform: translateX(-100%);
             box-shadow: var(--maniratn-shadow-md);
             visibility: hidden;
             opacity: 0;
             pointer-events: none;
+
+            .layout-menu ul a {
+                min-height: 2.7rem;
+                padding: 0.6rem 0.8rem;
+            }
         }
 
         .layout-mask {
@@ -163,7 +170,16 @@
 @media (max-width: 768px) {
     .layout-wrapper {
         .layout-main-container {
-            padding: 1rem 0.9rem 0 0.9rem;
+            padding: 0.9rem 0.85rem 0 0.85rem;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .layout-wrapper {
+        .layout-main-container {
+            min-height: calc(100dvh - 3.5rem);
+            padding: 0.8rem 0.7rem 0 0.7rem;
         }
     }
 }
@@ -171,7 +187,7 @@
 @media (max-width: 420px) {
     .layout-wrapper {
         .layout-main-container {
-            padding: 0.75rem 0.65rem 0 0.65rem;
+            padding: 0.7rem 0.55rem 0 0.55rem;
         }
     }
 }

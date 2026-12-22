@@ -537,7 +537,7 @@ const markComplete = async () => {
                                 placeholder="All Gold Categories"
                                 showClear
                                 filter
-                                class="!h-10 w-64 sm:w-72"
+                                class="!h-10 w-full sm:w-72"
                                 @change="changeCategory"
                             />
                         </div>

@@ -1727,7 +1727,7 @@ const submitInvoice = () => {
                                 </div>
 
                                 <!-- Inputs Grid -->
-                                <div class="grid grid-cols-3 gap-2 rounded-lg border border-surface-200 bg-surface-50/70 p-2.5">
+                                <div class="grid grid-cols-1 gap-2 rounded-lg border border-surface-200 bg-surface-50/70 p-2.5 sm:grid-cols-3">
                                     <div>
                                         <label class="block text-[10.5px] font-medium text-surface-600 mb-1">Gross (g)</label>
                                         <InputNumber
